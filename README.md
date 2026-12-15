@@ -15,6 +15,12 @@ background command keeps its own Stop button above the composer.
 
 Every subagent has its own thread you can open, steer or stop. (Screenshots are from a demo project with made-up chats.)
 
+![The iPhone app: answering an agent's question, and a session's nested agents](media/readme/iphone.png)
+
+The iPhone app is a native SwiftUI client on the same core, not a web view. When an agent stops to ask something, you
+answer from the phone and the run continues on your computer; the activity sheet lists every nested agent and the files
+they changed. (Drawn by the app's own snapshot tests from a fake core.)
+
 ## How it fits together
 
 ```mermaid
@@ -58,6 +64,29 @@ flowchart LR
   they end. Agents cut off by an update restart resume on their own.
 - **Credentials stay put.** Sign-ins and API keys are stored on the core; clients only ever see which accounts are
   connected.
+
+## Long chats: context and prompt caching
+
+Agent runs get long, and most of the cost of a long run is the history the model reads again on every turn. The core
+works to keep that history small and, just as much, stable, so a provider's prompt cache keeps paying off.
+
+- **Old tool output is pruned in batches, not turn by turn.** Large results from older tool calls are swapped for a
+  placeholder in the copy sent to the model; the stored transcript never changes. The pruned set only moves forward in
+  batches of a minimum size and stays put in between. An earlier version pruned a little more on most turns: on one long
+  chat, 25 of 39 turns rewrote about 170k tokens of cached prompt. Now the cache breaks only when a whole batch goes.
+- **Compaction that never loses the newest work.** When a chat nears its context window, older turns are summarized and
+  a recent stretch is always kept word for word. The summarizer reads the real tool outputs, not the pruned
+  placeholders. If the provider says the summary request is too large, that part is split smaller and retried, so
+  nothing is dropped. The trigger uses the provider's own token count whenever it is higher than Apollo's estimate, so a
+  low estimate can't hide a full window. The threshold is a setting.
+- **A request-wide image budget.** Screenshots stay in a chat's history and are resent every turn. Past a fixed total, the
+  oldest images are left out of the request with a note (the newest is always kept), so a chat full of screenshots
+  doesn't start failing on size.
+- **Local models get smaller requests.** Tool results sent to a local model are capped to a share of its context window,
+  keeping the start and end, and local chats compact earlier. Otherwise the runtime would cut the front of the prompt
+  and lose the user's message.
+- **The store stays lean.** Streaming fragments and very large diffs are pruned from the database once a turn finishes,
+  so opening an old chat stays fast.
 
 ## Case studies
 
