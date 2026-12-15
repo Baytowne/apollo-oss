@@ -1,0 +1,26 @@
+{
+  "id": "subagent-redzone",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["fs"],
+  "contributes": {
+    "panels": [{ "id": "subagent-redzone", "title": "Redzone", "kind": "custom" }],
+    "tools": [
+      {
+        "name": "redzone_post",
+        "description": "Show the owner a picture of your progress in the chat and in Redzone, a live view of the agents' work. Use it for a screenshot, render or result worth seeing, with a caption saying what it shows. Unlike view_image you do not receive the pixels, so it costs no context; use view_image when you need to look at the picture yourself. PNG, JPEG, GIF or WebP, up to 10 MiB, on the chat's computer.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Image path, relative to the project root or absolute." },
+            "caption": { "type": "string", "description": "One short line saying what the picture shows." }
+          },
+          "required": ["path", "caption"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

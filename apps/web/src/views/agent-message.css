@@ -1,0 +1,15 @@
+/* Agent messages and results: a tool line, not an owner bubble. Reuses .tool-card/.tool-line/.tool-body. */
+.agent-msg .tool-line { align-items: center; }
+.agent-msg .tool-line > .icon:last-child { margin-left: auto; }
+.agent-msg-mark { display: grid; place-items: center; flex: none; width: 16px; height: 16px; color: var(--faint); }
+.agent-msg-mark .icon { width: 16px; height: 16px; }
+.agent-msg .tool-line > .tool-title { color: var(--fg-2); }
+.agent-msg.failed .agent-msg-mark { color: var(--warn); }
+.agent-msg-preview { margin: -2px 0 4px 26px; overflow: hidden; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; }
+.agent-msg-body { max-height: min(60vh, 560px); overflow: auto; overscroll-behavior: contain; color: var(--fg-2); }
+.agent-msg-empty { margin: 4px 0; color: var(--faint); }
+.agent-msg-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.agent-msg-actions .text-button { padding: 0; }
+.agent-msg-routing { margin-top: 6px; color: var(--faint); font-size: var(--text-sm); }
+.agent-msg-routing summary { width: fit-content; cursor: pointer; }
+.agent-msg-routing pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--text-sm)/1.5 var(--mono); }

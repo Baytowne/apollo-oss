@@ -1,0 +1,16 @@
+/* Claude Code's Artifact calls (Claude chats): a card with the artifact's title, label, claude.ai link; no inline preview, claude.ai refuses to be framed. */
+.artifact-card { margin: 4px 0 8px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--raised); }
+.artifact-card.refused { border-color: color-mix(in srgb, var(--bad) 45%, var(--line-2)); }
+.artifact-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.artifact-state { flex: 1; min-width: 0; color: var(--muted); font-size: var(--text-sm); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.artifact-state.bad { color: var(--bad-fg); }
+.artifact-details-toggle { flex: none; font-size: var(--text-sm); }
+.artifact-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 4px; min-width: 0; }
+.artifact-title { color: var(--fg); font-size: var(--text-md); font-weight: 600; overflow-wrap: anywhere; }
+.artifact-label { padding: 1px 8px; border: 1px solid var(--line-3); border-radius: 999px; color: var(--fg-2); font-size: var(--text-sm); white-space: nowrap; }
+.artifact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; min-width: 0; }
+.artifact-open { color: var(--fg); font-size: var(--text-md); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+.artifact-open:hover { text-decoration-color: var(--fg); }
+.artifact-url { flex: 1 1 160px; min-width: 0; color: var(--faint); font: var(--text-sm) var(--mono); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.artifact-note { margin: 6px 0 0; color: var(--faint); font-size: var(--text-sm); }
+.artifact-card .tool-body { margin-top: 8px; }

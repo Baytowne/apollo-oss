@@ -1,0 +1,27 @@
+{
+  "name": "apollo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "plugins/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "node scripts/typecheck.mjs",
+    "check:invariants": "node scripts/check-repo-invariants.mjs .",
+    "test": "npm test --workspaces --if-present",
+    "core": "node packages/core/dist/bin.js",
+    "dev:web": "npm run dev -w apps/web",
+    "dev:desktop": "npm run dev -w apps/desktop"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "rcedit": "^5.0.2",
+    "typescript": "^5.9.0"
+  }
+}

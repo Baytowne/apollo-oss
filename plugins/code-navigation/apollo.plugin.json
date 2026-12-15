@@ -1,0 +1,212 @@
+{
+  "id": "code-navigation",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": [
+    "fs",
+    "shell"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "name": "lsp",
+        "description": "Semantic TypeScript/JavaScript navigation from a language server: op definition or references for the identifier at path:line (give symbol, the identifier's text on that line, or column), op diagnostics for the current errors in one or more files (after an edit, instead of a full build), op status for running servers. It starts the project's own installed TypeScript server (node_modules/typescript, which can load plugins named in tsconfig) or a TypeScript language server the owner configured, so it runs code from the project: it needs exec approval like bash. Nothing is installed. A server starts on first use (the first call can take seconds while the project loads) and stops after a few idle minutes. Servers run on the Apollo core host, so lsp works only for projects on the core host's own connection; on a remote connection it reports that it is unavailable, and grep or repo_map still work there.",
+        "tier": "exec",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "definition",
+                "references",
+                "diagnostics",
+                "status"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "description": "File, relative to the project root or absolute."
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "maxItems": 20,
+              "description": "diagnostics: several files at once."
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "definition/references: 1-based line."
+            },
+            "symbol": {
+              "type": "string",
+              "description": "definition/references: the identifier on that line (its first whole-word occurrence is used)."
+            },
+            "column": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "definition/references: 1-based column, instead of symbol."
+            },
+            "includeDeclaration": {
+              "type": "boolean",
+              "description": "references: also list the declaration. Default false."
+            },
+            "maxResults": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "description": "Most locations or diagnostics shown. Default 100."
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "repo_map",
+        "description": "Compact map of a repository's top-level declarations (functions, classes, types, interfaces, exported variables) grouped by file with line numbers, for TypeScript/JavaScript, Luau/Lua, Python, Go and Rust. Found by ripgrep on the chat's connection, honouring .gitignore; pattern-matched and unranked, not semantic. Use it to orient in an unfamiliar codebase before reading files.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Directory or file, relative to the project root or absolute. Default: project root."
+            },
+            "glob": {
+              "type": "string",
+              "description": "Only files matching this glob, e.g. 'src/**/*.ts'."
+            },
+            "maxChars": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 30000,
+              "description": "Output budget. Default 8000."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "project_tasks",
+        "description": "List the build, test and other tasks a project declares (package.json scripts including workspace packages, Makefile, justfile, deno.json, .vscode/tasks.json; toolchain commands for Cargo.toml, go.mod and pytest config), with the exact command and working directory for each, and whether dependencies are already installed. Reads files only; run a task with the bash tool, where normal approval applies.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Project directory, relative to the project root or absolute. Default: project root."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "homeDir": {
+        "type": "string",
+        "description": "Apollo home whose credential files code navigation never reads. Set by the core; default APOLLO_HOME, else ~/.apollo."
+      },
+      "idleShutdownMs": {
+        "type": "integer",
+        "minimum": 10000,
+        "maximum": 3600000,
+        "description": "Stop a language server after this long without calls. Default 300000 (5 minutes)."
+      },
+      "maxServers": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8,
+        "description": "Most language servers running at once. Default 2."
+      },
+      "requestTimeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000,
+        "description": "Longest wait for one language server answer. Default 60000."
+      },
+      "diagnosticsWaitMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 120000,
+        "description": "Longest wait for a push-model language server to publish diagnostics. Default 15000."
+      },
+      "tsserverPath": {
+        "type": "string",
+        "description": "Absolute path of a tsserver.js to use instead of the project's own node_modules/typescript."
+      },
+      "servers": {
+        "type": "object",
+        "description": "TypeScript/JavaScript language servers the owner has installed (for example typescript-language-server), by name, used instead of the project's tsserver for the extensions listed. Only .ts/.tsx/.mts/.cts/.js/.jsx/.mjs/.cjs are accepted in this pilot.",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "description": "Program and arguments for stdio, e.g. [\"typescript-language-server\", \"--stdio\"]."
+            },
+            "extensions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^\\."
+              },
+              "minItems": 1
+            },
+            "languageId": {
+              "type": "string"
+            },
+            "initializationOptions": {}
+          },
+          "required": [
+            "command",
+            "extensions"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "pathMappings": {
+        "type": "array",
+        "description": "Advanced and not needed for local projects: a remote connection's folder that is also reachable on the core host as the same files (a share, not a copy). Each call verifies the requested and reported files by SHA-256 and refuses or labels any that differ. Without an entry, lsp is unavailable on remote connections.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "runnerRoot": {
+              "type": "string",
+              "description": "Folder as the connection names it, e.g. D:/Projects/App."
+            },
+            "localRoot": {
+              "type": "string",
+              "description": "The same folder on the core host, e.g. /Volumes/A/GitHub/Project."
+            },
+            "connectionId": {
+              "type": "string",
+              "description": "Only for this connection."
+            }
+          },
+          "required": [
+            "runnerRoot",
+            "localRoot"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  }
+}

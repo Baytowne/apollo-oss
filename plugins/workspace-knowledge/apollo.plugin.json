@@ -1,0 +1,40 @@
+{
+  "id": "workspace-knowledge",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["fs"],
+  "contributes": {
+    "tools": [
+      {
+        "name": "list_skills",
+        "description": "List the enabled skills imported into this Apollo profile, one `name: description` per line. Read a skill with read_skill before acting on it.",
+        "tier": "read",
+        "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      },
+      {
+        "name": "read_skill",
+        "description": "Read an imported skill. Without `path`, returns its SKILL.md plus the list of attached files; with `path`, returns that attached file or directory listing. Only reads inside the skill's own directory.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "description": "Skill name exactly as shown by list_skills." },
+            "path": { "type": "string", "description": "File or directory relative to the skill directory, e.g. 'references/api.md'. Default: SKILL.md." }
+          },
+          "required": ["name"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "homeDir": { "type": "string", "description": "Apollo home holding import/. Default: APOLLO_HOME, else ~/.apollo" },
+      "disabledSkills": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Skill names hidden from the agent" },
+      "disabledRules": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Rule names (AGENTS, RULES) left out of context" }
+    },
+    "additionalProperties": false
+  }
+}

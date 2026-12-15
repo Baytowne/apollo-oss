@@ -1,0 +1,131 @@
+/* Agent cards: a `task` or vibe worker call in the chat, the agent header of a subagent chat, and the status
+   vocabulary the subagent panel shares. Same charcoal surfaces as the rest; colour only for state. */
+.agent-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--raised); transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+.agent-card:hover { border-color: var(--line-2); }
+.agent-card.agent-running { border-color: var(--line-2); }
+.agent-card.agent-failed { border-color: var(--bad-line); }
+.agent-head { display: flex; align-items: stretch; min-width: 0; }
+.agent-toggle { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 16px; align-items: center; column-gap: 12px; flex: 1; min-width: 0; padding: 10px 6px 10px 12px; border: 0; border-radius: 0; background: transparent; color: var(--fg); text-align: left; line-height: 1.35; }
+.agent-toggle:hover:not(:disabled) { background: var(--hover); border-color: transparent; }
+.agent-glyph { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r); background: var(--raised-2); color: var(--muted); }
+.agent-glyph .icon { width: 18px; height: 18px; }
+.agent-running .agent-glyph { color: var(--fg); }
+.agent-done .agent-glyph { color: var(--ok); }
+.agent-failed .agent-glyph { color: var(--bad); }
+.agent-main { display: grid; gap: 2px; min-width: 0; }
+.agent-titleline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.agent-title { min-width: 0; overflow: hidden; color: var(--fg); font-size: var(--text-md); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.agent-step { min-width: 0; overflow: hidden; color: var(--muted); font-size: var(--text-sm); white-space: nowrap; text-overflow: ellipsis; }
+.agent-running .agent-step { color: var(--fg-2); }
+.agent-meta { display: grid; justify-items: end; gap: 4px; }
+.agent-stats { display: inline-flex; align-items: center; gap: 0; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agent-chevron { width: 15px; height: 15px; color: var(--faint); transition: transform var(--fast) var(--ease); }
+.agent-toggle[aria-expanded="true"] .agent-chevron { transform: rotate(90deg); }
+.agent-open { flex: none; align-self: center; margin: 0 8px 0 2px; }
+.agent-open .icon, .agent-actions .icon { width: 16px; height: 16px; }
+
+/* Status: one badge and one dot, shared by cards, the group header, the agent header and the subagent panel. */
+.agent-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 8px; border-radius: 999px; background: rgb(255 255 255 / .05); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.agent-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.agent-badge.agent-running { background: rgb(255 255 255 / .08); color: var(--fg); }
+.agent-badge.agent-done { background: rgb(92 185 138 / .12); color: #a6dcbf; }
+.agent-badge.agent-failed { background: var(--bad-bg); color: var(--bad-fg); }
+.agent-badge.agent-queued { background: var(--warn-bg); color: var(--warn-fg); }
+.agent-running > .agent-dot, .agent-dot.agent-running, .step-in_progress > .agent-dot { background: var(--fg); animation: pulse 1.6s ease-in-out infinite; }
+.agent-done > .agent-dot, .agent-dot.agent-done, .step-completed > .agent-dot { background: var(--ok); }
+.agent-failed > .agent-dot, .agent-dot.agent-failed, .step-failed > .agent-dot, .step-denied > .agent-dot { background: var(--bad); }
+.agent-queued > .agent-dot, .agent-dot.agent-queued, .step-pending > .agent-dot { background: var(--warn); }
+.agent-stopped > .agent-dot, .agent-dot.agent-stopped { background: var(--faint); }
+
+.agent-flavor { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-3); color: var(--fg-2); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.agent-flavor.flavor-good { background: rgb(255 255 255 / .07); color: var(--fg); }
+.agent-kind { flex: none; color: var(--faint); font-size: 12px; }
+
+/* Running: one thin sweep along the bottom edge, the card's only motion besides the dot. */
+.agent-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; }
+.agent-progress::after { content: ""; position: absolute; top: 0; bottom: 0; width: 34%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); animation: agent-sweep 1.8s var(--ease) infinite; }
+@keyframes agent-sweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+.agent-preview { display: -webkit-box; margin: -2px 14px 12px 56px; overflow: hidden; color: var(--fg-2); font-size: var(--text-md); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.agent-failed .agent-preview { color: var(--bad-fg); }
+
+.agent-body { display: grid; gap: 16px; padding: 14px 16px 16px 56px; border-top: 1px solid var(--line); animation: reveal var(--fast) var(--ease); }
+.agent-section h4 { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+.agent-sub { color: var(--faint); font-weight: 400; }
+.agent-prompt { padding: 10px 12px; border-radius: var(--r); background: var(--well); color: var(--fg-2); font-size: var(--text-md); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-prompt.clamped { max-height: 10.5em; overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
+.agent-section .text-button { margin-top: 4px; }
+.agent-steps { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.agent-steprow { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 26px; color: var(--fg-2); font-size: var(--text-sm); }
+.agent-steptitle { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.agent-steprow .agent-stat { flex: none; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.agent-empty { margin: 0; color: var(--faint); font-size: var(--text-sm); }
+.agent-result .prose { font-size: var(--text-md); }
+.agent-result .prose > :first-child { margin-top: 0; }
+.agent-result .prose > :last-child { margin-bottom: 0; }
+.agent-actions { display: flex; gap: 8px; }
+.agent-actions button { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Several agents from one round: a header line, then the cards stacked. */
+.agent-group-head { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 0 2px 8px; color: var(--muted); font-size: var(--text-sm); }
+.agent-group-mark { display: grid; place-items: center; color: var(--faint); }
+.agent-group-mark.live { color: var(--fg); }
+.agent-group-mark .icon { width: 16px; height: 16px; }
+.agent-group-title { color: var(--fg-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.agent-group-dots { display: inline-flex; gap: 4px; }
+.agent-group-dots .agent-dot { width: 6px; height: 6px; }
+.agent-stack { display: grid; gap: 8px; }
+
+/* Subagent chat: who it works for, its task, and how it is doing. */
+.agent-header { flex: none; width: 100%; max-width: calc(var(--col) + 48px); margin: 0 auto; padding: 4px 24px 8px; }
+.agent-of { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: var(--control-sm); margin: 0 0 8px -8px; padding: 0 10px 0 6px; border: 0; border-radius: var(--r); background: transparent; color: var(--muted); font-size: var(--text-sm); }
+.agent-of:hover:not(:disabled) { background: var(--hover); color: var(--fg); border-color: transparent; }
+.agent-of .icon { width: 15px; height: 15px; transform: rotate(180deg); }
+.agent-of strong { min-width: 0; overflow: hidden; color: var(--fg-2); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.agent-header .agent-card { box-shadow: 0 6px 18px rgb(0 0 0 / .22); }
+.agent-header .agent-headrow { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 12px 14px 10px; }
+.agent-header .agent-prompt { margin: 0 14px 12px 58px; }
+.agent-header .agent-prompt.clamped { max-height: 4.8em; }
+.agent-header .text-button { margin: -6px 0 10px 58px; }
+
+/* Subagent panel above the composer: same dots and badges as the cards. */
+.subagent-row .agent-badge { height: 20px; padding: 0 7px 0 6px; font-size: 11px; }
+.subagent-row .agent-flavor { height: 17px; font-size: 10.5px; }
+.subagent-row > .agent-glyph { width: 22px; height: 22px; border-radius: 6px; }
+.subagent-row > .agent-glyph .icon { width: 14px; height: 14px; }
+
+@media (max-width: 560px) {
+  .agent-toggle { grid-template-columns: 32px minmax(0, 1fr) 16px; grid-template-areas: "glyph main chev" "glyph meta chev"; row-gap: 6px; padding-right: 4px; }
+  .agent-toggle > .agent-glyph { grid-area: glyph; align-self: start; }
+  .agent-toggle > .agent-main { grid-area: main; }
+  .agent-toggle > .agent-meta { grid-area: meta; }
+  .agent-toggle > .agent-chevron { grid-area: chev; }
+  .agent-meta { display: flex; align-items: center; justify-items: start; gap: 10px; }
+  .agent-open { margin-right: 4px; }
+  .agent-preview { margin-left: 12px; }
+  .agent-body { padding-left: 12px; padding-right: 12px; }
+  .agent-header { padding: 4px 12px 8px; }
+  .agent-header .agent-headrow { grid-template-columns: 32px minmax(0, 1fr); row-gap: 6px; }
+  .agent-header .agent-headrow > .agent-meta { grid-column: 2; }
+  .agent-header .agent-prompt { margin-left: 12px; }
+  .agent-header .text-button { margin-left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-progress::after { animation: none; left: 0; width: 100%; opacity: .35; }
+  .agent-dot { animation: none !important; }
+}
+.mode-tag.agent-tag { padding: 0 10px; }
+
+/* Request identity stays with its agent, including next-turn configuration and recorded fallbacks. */
+.agent-model { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; color: var(--fg-2); font-size: var(--text-sm); line-height: 1.4; }
+.agent-model-name { min-width: 0; overflow-wrap: anywhere; }
+.agent-model-source { color: var(--muted); font-size: 12px; }
+.agent-model-role { color: var(--fg-2); font-size: 12px; font-family: var(--mono, ui-monospace, monospace); }
+.agent-model-fallback { color: var(--warn-fg); font-size: 12px; }
+.agent-stats { flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; white-space: normal; }
+.agent-stat { white-space: nowrap; }
+.agent-meta { min-width: 0; max-width: 280px; }
+@media (max-width: 560px) {
+  .agent-meta { flex-wrap: wrap; max-width: none; }
+  .agent-stats { justify-content: flex-start; }
+}

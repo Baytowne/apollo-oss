@@ -1,0 +1,18 @@
+{
+  "id": "host-status",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["shell", "connections"],
+  "contributes": {
+    "panels": [{ "id": "host-status", "title": "Host status", "kind": "custom" }]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "services": { "type": "array", "description": "Service names to show (launchd labels, systemd units or Windows services); each matches running services that equal or contain it, case-insensitively, and one with no match shows as not running. Empty (the default): the first 60 running services." },
+      "ollamaUrl": { "type": "string", "default": "http://127.0.0.1:11434", "description": "Ollama on the probed machine, for its loaded models." }
+    },
+    "additionalProperties": false
+  }
+}

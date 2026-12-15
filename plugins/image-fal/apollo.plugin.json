@@ -1,0 +1,152 @@
+{
+  "id": "image-fal",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": [
+    "network",
+    "secrets"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "name": "fal_image_generate",
+        "tier": "exec",
+        "description": "Generate one image with fal (FLUX by default) from a text prompt. This connection supports image and video generation. The fal key stays on Apollo's core host and is not exposed to shells or remote computers. Saves the image under Apollo blobs and returns its path, MIME type, size and sha256; image bytes are never returned inline. Fails with setup instructions until the owner adds a fal API key in Settings.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "maxLength": 4000,
+              "description": "What to draw."
+            },
+            "size": {
+              "type": "string",
+              "description": "square_hd, square, portrait_4_3, portrait_16_9, landscape_4_3, landscape_16_9, or WIDTHxHEIGHT; defaults to settings.size."
+            }
+          },
+          "required": [
+            "prompt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "fal_video_generate",
+        "tier": "exec",
+        "description": "Submit a fal generation job using your connected fal key: video models, and image or image-editing models (for example fal-ai/flux-pro/kontext). The key stays on Apollo's core host. Upload local video/image inputs from the selected computer connection or use public HTTPS media URLs. The tool waits for the fal queue result and returns its request ID and the generated video URL, or the image URLs for image models; fal media URLs are public and expire according to the fal account's retention settings. It does not save the result onto the selected computer.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "fal endpoint ID, for example alibaba/wan-3.0/reference-to-video."
+            },
+            "input": {
+              "type": "object",
+              "description": "Exact model input object, including prompt, duration, resolution, safety settings and any model-specific fields.",
+              "additionalProperties": true
+            },
+            "files": {
+              "type": "array",
+              "maxItems": 10,
+              "description": "Optional media fields to populate with fal CDN URLs. Each entry has field plus exactly one of path (read from the selected computer connection) or public HTTPS url; optional mimeType overrides extension detection. A field ending in _url (such as image_url) receives one URL; any other field (such as reference_image_urls) receives a list, and if input[field] is already a URL array, uploaded URLs append to it.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "Path on the selected computer connection. Read by Apollo's runner, then uploaded to fal; maximum 64 MiB."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Public HTTPS media URL already accessible to fal."
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "enum": [
+                      "video/mp4",
+                      "video/quicktime",
+                      "video/webm",
+                      "video/x-matroska",
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp"
+                    ]
+                  }
+                },
+                "required": [
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "model",
+            "input"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "default": "fal-ai/flux/schnell",
+        "description": "fal text-to-image endpoint id taking prompt and image_size (FLUX and SDXL families do)."
+      },
+      "size": {
+        "type": "string",
+        "default": "square_hd",
+        "description": "Default image_size preset or WIDTHxHEIGHT."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "default": 120000,
+        "minimum": 5000,
+        "maximum": 600000,
+        "description": "Generation request timeout."
+      },
+      "outputDir": {
+        "type": "string",
+        "default": "",
+        "description": "Image directory. Empty uses <APOLLO_HOME>/blobs/image-fal."
+      },
+      "runUrl": {
+        "type": "string",
+        "default": "https://fal.run",
+        "description": "fal synchronous run base URL."
+      },
+      "apiUrl": {
+        "type": "string",
+        "default": "https://api.fal.ai/v1",
+        "description": "fal platform API base URL, used to check a key before saving it."
+      },
+      "homeDir": {
+        "type": "string",
+        "description": "Apollo home whose secrets/image-fal/ keeps the key entered in the app. Set by the core; default APOLLO_HOME, else ~/.apollo."
+      },
+      "videoTimeoutMs": {
+        "type": "integer",
+        "default": 3600000,
+        "minimum": 30000,
+        "maximum": 7200000,
+        "description": "Maximum time to wait for a fal video queue job before requesting cancellation."
+      }
+    },
+    "additionalProperties": false
+  },
+  "secretRefs": [
+    "APOLLO_FAL_KEY"
+  ]
+}

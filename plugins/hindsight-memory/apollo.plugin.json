@@ -1,0 +1,19 @@
+{
+  "id": "hindsight-memory",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "title": "Hindsight memory",
+  "offByDefault": true,
+  "server": "dist/server.js",
+  "permissions": ["network", "memory", "secrets"],
+  "contributes": { "memory": true },
+  "secretRefs": ["HINDSIGHT_API_TOKEN"],
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "apiUrl": { "type": "string", "default": "http://127.0.0.1:8890", "description": "Hindsight API base URL" },
+      "bankId": { "type": "string", "default": "apollo", "description": "Hindsight memory bank id" }
+    },
+    "additionalProperties": false
+  }
+}

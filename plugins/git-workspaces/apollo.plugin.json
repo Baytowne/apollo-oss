@@ -1,0 +1,120 @@
+{
+  "id": "git-workspaces",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["shell"],
+  "contributes": {
+    "tools": [
+      {
+        "name": "git_status",
+        "description": "Show the Git working tree status of the project (branch line plus porcelain v1 entries).",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Limit to this path, relative to the project root." }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "git_diff",
+        "description": "Show the unified Git diff of unstaged changes, or staged changes when staged is true.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Limit to this path, relative to the project root." },
+            "staged": { "type": "boolean", "description": "Diff the index against HEAD instead of the working tree against the index." }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "git_worktree_add",
+        "description": "Create an independent Git worktree at targetPath (relative to the project root, must not exist) checked out on branch; the branch is created from HEAD when it does not exist yet.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "branch": { "type": "string", "description": "Branch to check out in the new worktree, e.g. feature/x." },
+            "targetPath": { "type": "string", "description": "New directory for the worktree, relative to the project root." }
+          },
+          "required": ["branch", "targetPath"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "git_worktree_remove",
+        "description": "Remove a clean linked Git worktree at targetPath. Refuses worktrees with uncommitted or untracked changes and never forces; the branch is kept.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "targetPath": { "type": "string", "description": "Worktree directory, relative to the project root." },
+            "confirm": { "type": "boolean", "const": true, "description": "Must be true to confirm the removal." }
+          },
+          "required": ["targetPath", "confirm"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "git_task_preview",
+        "description": "Preview an isolated task's work before it reaches the project checkout: snapshots the task worktree (no commit) and compares it with the base taken when the task started and with the checkout now. Lists added/modified/deleted files, paths the owner changed since base (conflicts), excluded secret-looking or dependency files, whether the child committed, and the resultTree to pass to git_task_apply. Writes only Git objects and refs/apollo/tasks/<taskId>/result; never the checkout.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "taskId": { "type": "string", "description": "Task id the worktree was prepared with (branch apollo/task-<taskId>)." }
+          },
+          "required": ["taskId"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "git_task_apply",
+        "description": "Apply a reviewed task result to the project checkout's working files (never its index, HEAD or branches; nothing is committed). Refuses and writes nothing when the worktree changed since that preview, any file the task changed was also changed in the checkout since base, a submodule changed, or the task is already applied. Records before/after blob ids for every written path first and verifies them after; a path changed during the write is reported, not rolled back.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "taskId": { "type": "string", "description": "Task id." },
+            "resultTree": { "type": "string", "description": "resultTree from the git_task_preview you reviewed." }
+          },
+          "required": ["taskId", "resultTree"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "git_task_undo",
+        "description": "Undo the last git_task_apply of a task, including an interrupted one: each written path must still hold exactly what apply wrote (restored) or its original content (left alone). If it detects any other content (an edit after the apply), nothing is restored. Detection is a check, not a lock: an edit landing between the final check and the write can still be overwritten, and is then reported as mismatched.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "taskId": { "type": "string", "description": "Task id." },
+            "confirm": { "type": "boolean", "const": true, "description": "Must be true to confirm." }
+          },
+          "required": ["taskId", "confirm"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "git_task_cleanup",
+        "description": "Remove an isolated task's worktree, its private Git data and, if the task made no commits, its apollo/task-<taskId> branch. Refuses while the worktree holds work that was neither applied nor unchanged from base, or untracked secret-looking files, unless discard is true; a discarded result stays recoverable under refs/apollo/tasks/<taskId>/discarded. Ignored files made inside the worktree (installed dependencies, build output) are deleted and listed.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "taskId": { "type": "string", "description": "Task id." },
+            "confirm": { "type": "boolean", "const": true, "description": "Must be true to confirm the removal." },
+            "discard": { "type": "boolean", "description": "Drop unapplied work (kept as a ref) instead of refusing." }
+          },
+          "required": ["taskId", "confirm"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

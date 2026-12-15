@@ -1,0 +1,134 @@
+name: Apollo
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "27.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  SwiftTerm:
+    url: https://github.com/migueldeicaza/SwiftTerm.git
+    revision: 8840e3596739adfe9599c0e7fff89f4fa88bedcf
+targets:
+  Apollo:
+    type: application
+    platform: iOS
+    sources:
+      - path: Apollo
+        excludes:
+          - "**/Tests/**"
+          - "Resources/Rich/**"
+      # KaTeX 0.16.47 (katex.min.js/css, fonts/*.woff2) and Mermaid 11.17.2 (mermaid.min.js), copied unchanged from the
+      # web app's node_modules; a folder reference keeps fonts/ beside the CSS that names it.
+      - path: Apollo/Resources/Rich
+        type: folder
+        buildPhase: resources
+    info:
+      path: Apollo/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Apollo
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # A native iPad app (not the scaled iPhone layout): every orientation, as iPad multitasking requires.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        # "Save to Photos" in the picture viewer; the share sheet's Save Image needs it too.
+        NSPhotoLibraryAddUsageDescription: Apollo saves pictures from your chats to your photo library when you ask it to.
+        # Dictation in the composer: the microphone feeds speech recognition that runs on this iPhone.
+        NSMicrophoneUsageDescription: Apollo listens while you hold or tap the mic in the composer, so you can dictate a message.
+        NSSpeechRecognitionUsageDescription: Apollo turns what you say into text on this iPhone while you dictate a message. Audio stays on the device.
+        # ActivityKit taps open apollo-ios://thread; ASWebAuthenticationSession handles its own auth callback.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.apollo.thread
+            CFBundleURLSchemes: [apollo-ios]
+        # Default Apollo core endpoint; Settings can point the app at another core.
+        ApolloCoreURL: "ws://127.0.0.1:7345/rpc"
+        # The owner sign-in (OIDC) and push backend this build uses; empty keys mean none (no sign-in, no push).
+        ApolloSignInName: ""
+        ApolloSignInIssuer: ""
+        ApolloSignInClientID: "apollo-ios"
+        ApolloSignInScope: "openid email profile offline_access"
+        ApolloPushURL: ""
+    entitlements:
+      path: Apollo/Resources/Apollo.entitlements
+      properties:
+        aps-environment: development
+    dependencies:
+      - package: SwiftTerm
+      - target: ApolloActivityWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.apollo
+        PRODUCT_NAME: Apollo
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  ApolloActivityWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ApolloActivityWidget
+      - path: Apollo/Push/ApolloActivityAttributes.swift
+    info:
+      path: ApolloActivityWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Apollo
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.apollo.activity
+        PRODUCT_NAME: ApolloActivityWidget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+  ApolloTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Apollo/Auth/Tests
+        optional: true
+      - path: Apollo/Client/Tests
+      - path: Apollo/Push/Tests
+    dependencies:
+      - target: Apollo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.apollo.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Apollo.app/Apollo"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Apollo:
+    build:
+      targets:
+        Apollo: all
+        ApolloTests: [test]
+    test:
+      targets:
+        - ApolloTests

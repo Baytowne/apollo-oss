@@ -1,0 +1,167 @@
+/* Desk depth 2 (docs/design/claude-code-desk/DEPTH2.md): the Worktree block, rewind sheet and banner, command chips and
+   the Commands screen, and the Instructions section. Desk's tokens, written out so these also hold inside dialogs and
+   Settings, which render outside `.app.desk`. Dark only, system fonts, Apollo's blue. */
+
+.dk2-note { margin: 0; color: #8e8e8e; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.dk2-note.error, .dk2-sheet .error, .dk2-cmds .error { color: #f2837d; }
+.dk2-done { color: #b2b2b2; }
+.dk2-warn { margin: 0; color: #f2b45a; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.dk2-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; background: rgb(255 255 255 / .07); color: #b2b2b2; font-size: 11.5px; font-weight: 400; white-space: nowrap; }
+.dk2-badge.ok { color: #5cc98a; background: rgb(70 184 102 / .12); }
+.dk2-badge.warn { color: #f2b45a; background: rgb(242 180 90 / .1); }
+.mono, .dk2-fpath, .dk2-cmd-name, .dk2-cmd-row-name { font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; }
+.dk2-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: rgb(255 255 255 / .07); color: #ececec; font: inherit; font-size: 13px; cursor: pointer; }
+.dk2-btn .icon { width: 14px; height: 14px; }
+.dk2-btn:hover:not(:disabled) { background: rgb(255 255 255 / .12); }
+.dk2-btn:disabled { opacity: .45; cursor: default; }
+.dk2-btn.quiet { background: transparent; color: #b2b2b2; }
+.dk2-btn.quiet:hover:not(:disabled) { background: rgb(255 255 255 / .05); color: #ececec; }
+.dk2-btn.primary { background: #3b82f6; color: #fff; }
+.dk2-btn.primary:hover:not(:disabled) { background: #4a8df7; }
+.dk2-btn.danger, .app.desk .dk-btn.danger { color: #f2837d; }
+.dk2-btn.push { margin-left: auto; }
+.dk2-btn:focus-visible, .dk2-choice:focus-visible, .dk2-cmd-row:focus-visible, .dk2-ins:focus-visible, .dk2-file:focus-visible, .dk2-cmd-chip:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+
+/* ---------- Worktree block ---------- */
+.dk2-wt { display: grid; gap: 6px; margin-top: 4px; padding: 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.dk2-wt:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.dk2-wt-head { display: flex; align-items: center; gap: 7px; color: #ececec; font-size: 13px; }
+.dk2-wt-head .icon { width: 14px; height: 14px; color: #8e8e8e; }
+.dk2-wt-head .dk2-badge { margin-left: auto; }
+.dk2-wt-counts { display: flex; flex-wrap: wrap; gap: 4px 9px; margin: 2px 0 0; color: #ececec; font-size: 12.5px; }
+.dk2-wt-counts .add { color: #5cc98a; }
+.dk2-wt-counts .mod { color: #6aa4fa; }
+.dk2-wt-counts .del { color: #f2837d; }
+.dk2-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.app.desk .dk2-actions .dk-btn { padding: 0 9px; }
+.dk2-wt-review { display: grid; gap: 6px; padding-top: 4px; border-top: 1px solid rgb(255 255 255 / .075); }
+.dk2-files { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.dk2-file { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 26px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: #b2b2b2; font: inherit; font-size: 12.5px; text-align: left; }
+button.dk2-file { cursor: pointer; }
+button.dk2-file:hover { background: rgb(255 255 255 / .05); color: #ececec; }
+.dk2-fstat { flex: none; width: 14px; font: 600 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center; }
+.dk2-fstat.added { color: #5cc98a; }
+.dk2-fstat.modified { color: #6aa4fa; }
+.dk2-fstat.deleted { color: #f2837d; }
+.dk2-fpath { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.dk2-fnote { flex: none; color: #8e8e8e; font-size: 11.5px; }
+.dk2-fnote.warn { color: #f2b45a; }
+
+/* ---------- Rewind ---------- */
+.dk2-sheet { display: grid; gap: 12px; color: #ececec; font-size: 14px; }
+.dk2-quote { margin: 0; padding: 9px 13px; border-radius: 12px; background: rgb(255 255 255 / .065); color: #b2b2b2; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dk2-choices { display: grid; gap: 6px; }
+.dk2-choice { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .075); color: #ececec; font: inherit; text-align: left; cursor: pointer; }
+.dk2-choice:hover:not(:disabled) { background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1px rgb(59 130 246 / .55); }
+.dk2-choice:disabled { opacity: .5; cursor: default; }
+.dk2-choice-l { font-size: 14px; font-weight: 500; }
+.dk2-choice-d { color: #b2b2b2; font-size: 12.5px; }
+.dk2-details summary { color: #b2b2b2; font-size: 12.5px; cursor: pointer; }
+.dk2-details .dk2-files { margin-top: 6px; }
+.dk2-sheet-foot { display: flex; justify-content: flex-end; gap: 6px; }
+.dk2-banner { display: flex; align-items: center; gap: 7px; width: min(var(--col, 680px), 100% - 48px); margin: 0 auto 8px; padding: 6px 12px; border-radius: 9px; background: rgb(255 255 255 / .04); color: #8e8e8e; font-size: 12.5px; }
+.dk2-banner .icon { flex: none; width: 14px; height: 14px; }
+.dk2-banner-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b2b2b2; }
+.dk2-banner .text-button { flex: none; color: #6aa4fa; font-size: 12.5px; }
+.dk2-banner .error { color: #f2837d; }
+.dk2-rewinds { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dk2-rewind { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(255 255 255 / .075); }
+.dk2-rewind-l { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.dk2-rewind-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.dk2-rewind-a { display: flex; flex: none; gap: 6px; }
+.dk2-rewind .text-button { padding: 0; color: #6aa4fa; font-size: 12.5px; }
+
+/* ---------- Commands ---------- */
+.dk2-cmd { display: grid; justify-items: end; gap: 4px; max-width: 100%; }
+.dk2-cmd-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 26px; padding: 0 9px; border: 0; border-radius: 8px; background: rgb(59 130 246 / .14); color: #6aa4fa; font-size: 12.5px; cursor: pointer; }
+.dk2-cmd-chip:hover { background: rgb(59 130 246 / .22); }
+.dk2-cmd-chip .icon { flex: none; width: 12px; height: 12px; transition: transform 150ms ease-out; }
+.dk2-cmd-chip[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.dk2-cmd-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk2-cmd-text { max-width: 100%; padding: 9px 13px; border-radius: 14px; background: rgb(255 255 255 / .065); color: #b2b2b2; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.queue-chip .dk2-cmd { justify-items: start; flex: 1; min-width: 0; }
+.dk2-slash-src { flex: none; margin-left: auto; padding: 0 6px; border-radius: 5px; background: rgb(255 255 255 / .07); color: #b2b2b2; font-size: 11px; line-height: 18px; }
+.dk2-cmds { display: grid; gap: 12px; color: #ececec; }
+.dk2-lead { margin: 0; color: #b2b2b2; font-size: 13.5px; line-height: 1.5; }
+.dk2-lead kbd { font: 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #ececec; }
+.dk2-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dk2-group header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.dk2-group h4 { margin: 0; font-size: 13px; font-weight: 600; color: #ececec; }
+.dk2-cmd-list { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.dk2-cmd-row { display: grid; grid-template-columns: minmax(120px, auto) 1fr auto; align-items: center; gap: 4px 12px; width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: #ececec; font: inherit; font-size: 13px; text-align: left; }
+button.dk2-cmd-row { cursor: pointer; }
+button.dk2-cmd-row:hover { background: rgb(255 255 255 / .05); }
+.dk2-cmd-row.shadowed { opacity: .7; }
+.dk2-cmd-row-name { font-size: 12.5px; white-space: nowrap; }
+.dk2-hint { color: #8e8e8e; }
+.dk2-cmd-row-desc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b2b2b2; }
+.dk2-cmd-row-meta { display: flex; gap: 4px; }
+.dk2-editor-head { display: flex; align-items: center; gap: 8px; }
+.dk2-editor-head h4 { margin: 0; font: 500 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.dk2-unsupported { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dk2-unsupported li { display: flex; align-items: flex-start; gap: 6px; }
+.dk2-unsupported .icon { flex: none; width: 14px; height: 14px; margin-top: 2px; }
+.dk2-field { display: grid; gap: 5px; margin: 0; padding: 0; border: 0; color: #b2b2b2; font-size: 12.5px; }
+.dk2-field > span, .dk2-field legend { color: #b2b2b2; font-size: 12.5px; }
+.dk2-field small { color: #8e8e8e; font-size: 12px; }
+.dk2-field input[type="text"], .dk2-field input:not([type]), .dk2-field textarea { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 0; border-radius: 8px; background: #151515; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); color: #ececec; font: 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; resize: vertical; }
+.dk2-field input:focus, .dk2-field textarea:focus { outline: none; box-shadow: inset 0 0 0 1px rgb(59 130 246 / .8); }
+.dk2-field input[readonly], .dk2-field textarea[readonly] { color: #b2b2b2; background: rgb(255 255 255 / .03); }
+.dk2-scope { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.dk2-scope legend { width: 100%; margin-bottom: 4px; padding: 0; }
+.dk2-scope label { display: inline-flex; align-items: center; gap: 6px; color: #ececec; font-size: 13px; }
+.dk2-scope small { width: 100%; }
+.dk2-inline-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; color: #b2b2b2; font-size: 12.5px; }
+
+/* ---------- Instructions ---------- */
+.dk2-ins { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 5px 6px; border: 0; border-radius: 7px; background: transparent; color: #b2b2b2; font: inherit; text-align: left; cursor: pointer; }
+.dk2-ins:hover { background: rgb(255 255 255 / .05); color: #ececec; }
+.dk2-ins > .icon { flex: none; width: 14px; height: 14px; margin-top: 2px; color: #8e8e8e; }
+.dk2-ins-main { display: grid; gap: 1px; min-width: 0; }
+.dk2-ins-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ececec; font: 12.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.dk2-ins.create .dk2-ins-path { font-family: inherit; color: #6aa4fa; }
+.dk2-ins-meta { color: #8e8e8e; font-size: 12px; }
+.dk2-ins-meta .warn { color: #f2b45a; }
+.dk2-budget { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 6px 0; color: #8e8e8e; font-size: 12px; }
+.dk2-budget .dk-meter { width: 60px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .12); overflow: hidden; }
+.dk2-budget .dk-meter i { display: block; height: 100%; background: #3b82f6; }
+.modal:has(.dk2-ins-editor) { width: min(760px, 100%); }
+.dk2-ins-editor textarea { min-height: 320px; }
+
+/* ---------- toggles beside the new session's pickers ---------- */
+.dk2-toggle { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); color: #b2b2b2; font: inherit; font-size: 12.5px; cursor: pointer; }
+.dk2-toggle .icon { width: 14px; height: 14px; color: #8e8e8e; }
+.dk2-toggle[aria-checked="true"] { color: #ececec; box-shadow: inset 0 0 0 1px rgb(59 130 246 / .7); background: rgb(59 130 246 / .1); }
+.dk2-toggle[aria-checked="true"] .icon { color: #6aa4fa; }
+.dk2-toggle:disabled { opacity: .5; cursor: default; }
+.dk2-toggle:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.dk2-switch { position: relative; width: 22px; height: 12px; border-radius: 6px; background: rgb(255 255 255 / .18); }
+.dk2-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #ececec; transition: transform 150ms ease-out; }
+.dk2-toggle[aria-checked="true"] .dk2-switch { background: #3b82f6; }
+.dk2-toggle[aria-checked="true"] .dk2-switch::after { transform: translateX(10px); }
+.dk-tb-wt { color: #6aa4fa; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dk2-cmd-chip .icon, .dk2-switch::after { transition: none; }
+}
+.queue-chip.command { flex-wrap: wrap; }
+.queue-chip.command .queue-chip-text { color: #6aa4fa; }
+.queue-chip-expand { flex: none; width: 26px; height: 26px; }
+.queue-chip-expand .icon { width: 13px; height: 13px; transition: transform 150ms ease-out; }
+.queue-chip-expand[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.queue-chip-expanded { flex-basis: 100%; margin: 2px 4px 4px; border-radius: 8px; }
+.dk2-guard { position: absolute; z-index: 30; top: 34px; left: 0; display: grid; gap: 8px; width: 360px; padding: 12px; }
+.dk2-guard p { margin: 0; font-size: 13px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .queue-chip-expand .icon { transition: none; } }
+
+/* ---------- fixes from the screenshot round ---------- */
+/* Confirm buttons with longer words wrap instead of spilling out of a fixed height. */
+.app.desk .dk-confirm .dk-btn { height: auto; min-height: 26px; padding: 4px 10px; line-height: 1.3; text-align: left; }
+/* The banner keeps its line; a refusal goes under it. */
+.dk2-banner { flex-wrap: wrap; }
+.dk2-banner .error { flex-basis: 100%; margin: 2px 0 0 21px; line-height: 1.45; }
+/* Settings styles every button as a bordered box; command rows stay quiet rows. */
+.dk2-cmd-list .dk2-cmd-row { min-height: 36px; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; font-weight: 400; }
+.dk2-cmd-list button.dk2-cmd-row:hover:not(:disabled) { background: rgb(255 255 255 / .05); border: 0; }
+.dk2-field input.prose { font-family: inherit; font-size: 13.5px; }
+.settings-shell .dk2-field input[readonly], .settings-shell .dk2-field textarea[readonly] { color: #b2b2b2; background: rgb(255 255 255 / .03); border-style: dashed; }

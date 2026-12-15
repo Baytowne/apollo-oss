@@ -1,0 +1,90 @@
+/* Parent turns own active agents. History keeps the same detail controls without repeating live cards. */
+.agent-group { min-width: 0; padding-block: 6px; }
+.agent-group .agent-group-head { gap: 10px; min-height: 36px; padding: 0 0 8px; }
+.agent-group .agent-group-title { flex: 1; min-width: 0; font-size: var(--text-sm); font-weight: 500; line-height: 1.5; }
+.agent-group-head > .agent-time { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.agent-provider-stack { display: inline-flex; flex: none; align-items: center; padding-right: 2px; }
+.agent-provider-mark { display: inline-grid; place-items: center; flex: none; width: 25px; height: 25px; border: 2px solid var(--canvas); border-radius: 50%; background: var(--raised-2); color: var(--fg); }
+.agent-provider-mark + .agent-provider-mark { margin-left: -8px; }
+.agent-provider-mark svg { width: 15px; height: 15px; }
+.agent-group .agent-stack { gap: 0; border-top: 1px solid var(--line); }
+.agent-group .agent-row { overflow: visible; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.agent-group .agent-row:hover { border-color: var(--line); }
+.agent-row .agent-toggle { grid-template-columns: 10px minmax(0, 1fr) auto 16px; gap: 10px; min-height: 46px; padding: 10px 4px; border-radius: 6px; }
+.agent-row-dot { display: grid; place-items: center; }
+.agent-row .agent-title { font-size: var(--text-md); font-weight: 500; }
+.agent-row .agent-meta { display: flex; align-items: center; gap: 10px; max-width: none; }
+.agent-row .agent-badge { height: auto; padding: 0; background: transparent; font-size: 12px; }
+.agent-row .agent-badge > .agent-dot { display: none; }
+.agent-row .agent-time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.agent-row .agent-open { width: 30px; height: 32px; margin: 0 0 0 6px; color: var(--muted); }
+.agent-row .agent-body { gap: 18px; padding: 12px 4px 20px 20px; border-top: 0; animation: none; }
+.agent-row .agent-section { min-width: 0; }
+.agent-request-details { display: grid; gap: 8px; }
+.agent-request-details .agent-stats { justify-content: flex-start; }
+.agent-current-step { margin: 0; color: var(--fg-2); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.agent-nested-state { color: var(--muted); font-size: 12px; }
+.agent-row .agent-prompt { padding: 0; background: transparent; }
+.agent-row .agent-steps { gap: 6px; }
+.agent-row .agent-steps > li { min-width: 0; }
+.agent-row .agent-actions button { min-height: 36px; }
+.agent-row :is(button, a):focus-visible, .work-history-toggle:focus-visible { outline: 2px solid var(--fg-2); outline-offset: 3px; }
+.work-history { min-width: 0; color: var(--muted); }
+.work-history-toggle { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 4px 0 8px; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: #8a8a8a; font-size: 13px; font-variant-numeric: tabular-nums; text-align: left; }
+.work-history-toggle:hover:not(:disabled) { background: transparent; color: var(--fg-2); }
+.work-history-toggle .icon { width: 13px; height: 13px; flex: none; transition: transform var(--fast) var(--ease); }
+.work-history-toggle[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.work-history-summary { flex: none; white-space: nowrap; }
+.work-history-time { color: inherit; font-size: inherit; }
+.work-history-detail { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; overflow: hidden; color: #6e6e6e; font-size: 12.5px; white-space: nowrap; }
+.work-history-detail > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.work-history-body { display: grid; gap: 4px; min-width: 0; margin-top: 8px; padding: 0 0 8px; border-left: 0; }
+.work-history-body .msg { margin: 0; }
+@media (max-width: 560px) {
+  .agent-row .agent-toggle { grid-template-columns: 8px minmax(0, 1fr) 14px; grid-template-areas: "dot main chev" ". meta chev"; gap: 4px 8px; min-height: 56px; }
+  .agent-row .agent-row-dot { grid-area: dot; }
+  .agent-row .agent-main { grid-area: main; }
+  .agent-row .agent-meta { grid-area: meta; flex-wrap: wrap; gap: 6px 10px; }
+  .agent-row .agent-chevron { grid-area: chev; }
+  .agent-row .agent-titleline { flex-wrap: wrap; gap: 4px 8px; }
+  .agent-row .agent-title { white-space: normal; overflow-wrap: anywhere; }
+  .agent-row .agent-open { width: 36px; height: 44px; margin-left: 2px; }
+  .agent-row .agent-body { padding-left: 16px; padding-right: 0; }
+  .agent-row .agent-actions button, .work-history-toggle { min-height: 44px; }
+  .work-history-body { padding-left: 12px; }
+}
+
+/* Overview: desktop grid, stacked rows on narrow surfaces. Counts measure checklist steps only. */
+.agent-group .agent-stack { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 0 20px; }
+.agent-row .agent-toggle { grid-template-columns: 8px minmax(0, 1fr) 16px; grid-template-areas: "dot main chev" ". meta chev"; align-items: start; gap: 6px 8px; min-height: 112px; padding-block: 12px; }
+.agent-row .agent-row-dot { grid-area: dot; padding-top: 6px; }
+.agent-row .agent-main { grid-area: main; gap: 6px; }
+.agent-row .agent-meta { grid-area: meta; flex-wrap: wrap; gap: 6px 10px; }
+.agent-row .agent-chevron { grid-area: chev; margin-top: 4px; }
+.agent-row .agent-title { white-space: normal; overflow-wrap: anywhere; }
+.agent-row .agent-titleline { flex-wrap: wrap; }
+.agent-overview-step { color: var(--fg-2); font-size: var(--text-sm); line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.agent-checklist { display: grid; gap: 5px; width: 100%; min-width: 0; }
+.agent-checklist-label, .agent-progress-unknown, .agent-last-activity { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.agent-checklist progress { display: block; appearance: none; border: 0; width: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); color: var(--fg-2); }
+.agent-checklist progress::-webkit-progress-bar { background: var(--line); }
+.agent-checklist progress::-webkit-progress-value { background: var(--fg-2); border-radius: 2px; }
+.agent-checklist progress::-moz-progress-bar { background: var(--fg-2); border-radius: 2px; }
+.agent-progress-unknown { display: inline-flex; align-items: center; gap: 6px; }
+.agent-activity-mark { width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; }
+.agent-activity-mark.active { background: currentColor; }
+.agent-badge.agent-waiting, .agent-badge.agent-paused { color: var(--warn-fg); }
+.agent-waiting > .agent-dot, .agent-paused > .agent-dot, .agent-dot.agent-waiting, .agent-dot.agent-paused { background: var(--warn); animation: none; }
+.agent-row .agent-open { min-width: 36px; min-height: 44px; align-self: flex-start; margin-top: 6px; }
+.subagent-row .agent-checklist { margin-block: 4px; }
+@media (max-width: 560px) { .agent-group .agent-stack { grid-template-columns: minmax(0, 1fr); } .agent-row .agent-toggle { min-height: 112px; } }
+@media (prefers-reduced-motion: reduce) { .agent-row *, .agent-checklist * { animation: none !important; transition: none !important; } }
+
+.agent-group .agent-row.open { grid-column: 1 / -1; }
+.agent-badge.agent-blocked { color: var(--warn-fg); }
+.agent-blocked > .agent-dot, .agent-dot.agent-blocked { background: var(--warn); animation: none; }
+
+/* Compact transcript rows: current activity and steps carry the hierarchy; diagnostics live inside details. */
+.agent-row .agent-toggle { min-height: 76px; padding-block: 9px; }
+.agent-row .agent-meta:empty { display: none; }
+@media(max-width:560px) { .agent-row .agent-toggle { min-height: 76px; } }

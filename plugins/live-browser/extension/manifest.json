@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Apollo Browser",
+  "version": "0.2.0",
+  "description": "Lets your own Apollo read and work in your browser tabs. It connects only to Apollo on this computer (127.0.0.1).",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4uEb2z0dVgcYKE13RKurzA0GBnp8Z5UTJ943EawugxeSpS1EAZt0x/Wo0hSAJ8c9Y6W+wPedbUd17KUobENK89RgY8YX4sRAxuZsN4NrCMlmsWki5BMiBDXhdsoOXXF+hmO0Zcl71QtqR2hYLqJZa37HbyfpUapM9zaT3budiR0yv27sK6xmdZRfrfEHinU2khg7ytx2KI6o7au0E3SULDxThxt8qmRRnoeWOqQwDIFzNTnY0bS9nlTHwEy672z/4RqoWrOdk9hbPekJG0ru6S++3N0RGM0aPLbY189mpB0iLi+oWwnpsPp8Y9Ork5Nm7zEX3lECSPUfSMkHZinaXQIDAQAB",
+  "permissions": ["debugger", "tabs", "alarms", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" }
+}

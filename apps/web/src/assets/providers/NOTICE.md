@@ -1,0 +1,1 @@
+Provider marks from LobeHub Icons (@lobehub/icons-static-svg 1.95.1), MIT License, https://github.com/lobehub/lobe-icons. Brand marks remain trademarks of their owners and identify each provider only.

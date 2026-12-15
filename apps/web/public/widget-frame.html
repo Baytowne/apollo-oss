@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Host page for one ```widget block. The parent loads it in <iframe sandbox="allow-scripts">: an opaque origin with no
+     access to Apollo's page, storage or sign-in. This policy (also sent as a header by the core) lets the widget run its
+     own inline code and nothing else: no network, no outside scripts, styles, fonts or frames. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+</head>
+<body>
+<script>
+(function () {
+  // Runs before the widget: no peer connections (not covered by CSP), errors reported, height kept in sync.
+  var guard = "(function(){['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','RTCSessionDescription','RTCIceCandidate'].forEach(function(k){try{Object.defineProperty(window,k,{value:undefined,writable:false,configurable:false})}catch(e){}});"
+    + "addEventListener('error',function(e){parent.postMessage({widgetError:String(e.message||'error').slice(0,300)},'*')});})();";
+  var report = "(function(){function s(){parent.postMessage({widgetHeight:Math.ceil(document.documentElement.scrollHeight)},'*')}try{new ResizeObserver(s).observe(document.documentElement)}catch(e){}addEventListener('load',s);setTimeout(s,50);s();})();";
+  var policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  addEventListener("message", function take(e) {
+    if (e.source !== parent || !e.data || typeof e.data.widget !== "string") return;
+    removeEventListener("message", take);
+    var theme = typeof e.data.theme === "string" ? e.data.theme : "";
+    document.open();
+    document.write('<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy
+      + '"><meta http-equiv="x-dns-prefetch-control" content="off"><style>' + theme.replace(/<\//g, "")
+      + '</style><script>' + guard + '<\/script></head><body>' + e.data.widget + '<script>' + report + '<\/script></body></html>');
+    document.close();
+  });
+  parent.postMessage({ widgetReady: true }, "*");
+})();
+</script>
+</body>
+</html>

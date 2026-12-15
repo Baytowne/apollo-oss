@@ -1,0 +1,23 @@
+/* Autoresearch panel above the composer */
+.experiment-panel { margin: 0 0 8px; padding: 2px 4px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--well); font-size: var(--text-sm); }
+.experiment-panel .run-panel-head { overflow: hidden; }
+.experiment-title { color: var(--fg-2); }
+.experiment-state { color: var(--faint); }
+.experiment-active .experiment-state { color: var(--ok); }
+.experiment-metric { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.experiment-best { flex: none; color: var(--fg); font-variant-numeric: tabular-nums; }
+.experiment-count { flex: none; margin-left: auto; color: var(--faint); font-variant-numeric: tabular-nums; }
+.experiment-body { padding: 0 8px 6px; }
+.experiment-note { margin: 0 0 4px; color: var(--muted); }
+.experiment-list { max-height: 30vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.experiment-run { display: flex; align-items: baseline; gap: 10px; padding: 2px 0; color: var(--fg-2); white-space: nowrap; }
+.experiment-run .run-id, .experiment-run .run-metric { flex: none; font-variant-numeric: tabular-nums; }
+.experiment-run .run-id { color: var(--faint); }
+.experiment-run .run-status { flex: none; width: 7em; color: var(--muted); }
+.experiment-run .run-desc { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.run-keep .run-status { color: var(--ok); }
+.run-crash .run-status, .run-checks_failed .run-status { color: var(--bad); }
+.run-best .run-metric { color: var(--fg); font-weight: 600; }
+.run-flagged { opacity: 0.6; }
+.run-pending .run-status { color: var(--warn-fg); }
+@media (max-width: 700px) { .experiment-metric { display: none; } }

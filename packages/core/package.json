@@ -1,0 +1,25 @@
+{
+  "name": "@apollo/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "apollo-core": "./dist/bin.js",
+    "apollo-import-omp": "./dist/import-omp.js"
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/build-dictation.mjs",
+    "test": "node --test --test-reporter=tap dist/test/*.test.js",
+    "smoke": "node scripts/smoke.mjs",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@apollo/plugin-sdk": "0.1.0",
+    "@apollo/protocol": "0.1.0",
+    "jose": "^6.2.12",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
+  }
+}

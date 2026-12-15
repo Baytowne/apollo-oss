@@ -1,0 +1,298 @@
+{
+  "id": "browser-tools",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": [
+    "network"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "name": "browser_open",
+        "tier": "exec",
+        "description": "Open an http(s) URL in an isolated headless Edge/Chromium page (throwaway profile, never the user's browser). Omit pageId to open a new page; past the per-chat page limit your least recently used idle page closes (other chats' pages are never touched). Pass pageId to navigate an existing page. Returns pageId, final URL and title.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Absolute http:// or https:// URL."
+            },
+            "pageId": {
+              "type": "string",
+              "description": "Page id returned by browser_open, e.g. p1."
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000,
+              "description": "Per-call timeout in ms (default from settings, 30000)."
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_extract",
+        "tier": "read",
+        "description": "Read content from an open page: visible text (default), outer HTML, or a list of links, optionally scoped to a CSS selector. Output is truncated to maxChars.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pageId": {
+              "type": "string",
+              "description": "Page id returned by browser_open, e.g. p1."
+            },
+            "selector": {
+              "type": "string",
+              "description": "CSS selector; defaults to the document body."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "text",
+                "html",
+                "links"
+              ]
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Character offset to start reading from (default 0). Use the offset returned in a truncation marker to read long pages in full."
+            },
+            "maxChars": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000,
+              "description": "Per-call timeout in ms (default from settings, 30000)."
+            }
+          },
+          "required": [
+            "pageId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_click",
+        "tier": "exec",
+        "description": "Click the first element matching a CSS selector on an open page with a real mouse event, then wait for any navigation it starts. Returns the resulting URL and title.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pageId": {
+              "type": "string",
+              "description": "Page id returned by browser_open, e.g. p1."
+            },
+            "selector": {
+              "type": "string"
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000,
+              "description": "Per-call timeout in ms (default from settings, 30000)."
+            }
+          },
+          "required": [
+            "pageId",
+            "selector"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "browser_screenshot",
+        "tier": "exec",
+        "description": "Capture a PNG of an open page (viewport 1280x800, or the full page with fullPage). Saves the file under the Apollo blobs directory and returns its path, MIME type, size and sha256; image bytes are never returned inline.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pageId": {
+              "type": "string",
+              "description": "Page id returned by browser_open, e.g. p1."
+            },
+            "fullPage": {
+              "type": "boolean"
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000,
+              "description": "Per-call timeout in ms (default from settings, 30000)."
+            }
+          },
+          "required": [
+            "pageId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "web_search",
+        "tier": "read",
+        "description": "Search the web through the owner's SearXNG search service and get a ranked list of titles, links and snippets (no browser starts). Use it first for any research or fact you are about to state, then browser_open the pages that matter to read and verify them; a snippet alone is not a verified fact. Fails with the reason when search is not set up or its engines are down; then search by opening a search page with browser_open.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "What to search for; search operators such as site: and quotes work. At most 500 characters."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "Results to return. Default 8."
+            },
+            "timeRange": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ],
+              "description": "Only results from this recent period."
+            },
+            "categories": {
+              "type": "string",
+              "enum": [
+                "general",
+                "news",
+                "science",
+                "it",
+                "files"
+              ],
+              "description": "Optional SearXNG category (e.g. science for academic papers, news for recent reporting)."
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Result page number (1–5, default 1)."
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "web_fetch",
+        "tier": "read",
+        "description": "Fast direct HTTP fetch of a public http(s) URL without starting a browser: extracts readable text or links from HTML, extracts page-numbered text from PDFs, and reads JSON/CSV/XML/plain text directly, with offset + maxChars pagination. Prefer web_fetch for reading articles, papers, PDFs, docs and APIs; use browser_open when a page requires JavaScript or interactive clicks.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Absolute http:// or https:// URL."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "text",
+                "links",
+                "raw"
+              ],
+              "description": "text (default: clean readable text / extracted PDF text), links (HTML links), or raw (raw HTML/text)."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Character offset to start reading from (default 0) for paginating long pages and PDFs."
+            },
+            "maxChars": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50000,
+              "description": "Maximum characters to return per call (default 20000, max 50000)."
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 60000,
+              "description": "Per-call timeout in ms (default 20000)."
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "executablePath": {
+        "type": "string",
+        "default": "",
+        "description": "Edge/Chrome/Chromium executable. Empty auto-detects installed Edge, Chrome or Chromium; activation fails if none is found."
+      },
+      "maxPages": {
+        "type": "integer",
+        "default": 8,
+        "minimum": 1,
+        "maximum": 16,
+        "description": "Open pages per chat; opening past it closes that chat's least recently used idle page. All chats together hold at most 32."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "default": 30000,
+        "minimum": 1000,
+        "maximum": 120000,
+        "description": "Default per-call navigation/operation timeout."
+      },
+      "maxExtractChars": {
+        "type": "integer",
+        "default": 20000,
+        "minimum": 1000,
+        "maximum": 100000,
+        "description": "Default browser_extract output cap."
+      },
+      "outputDir": {
+        "type": "string",
+        "default": "",
+        "description": "Screenshot directory. Empty uses <APOLLO_HOME>/blobs/browser-tools."
+      },
+      "idleMs": {
+        "type": "integer",
+        "default": 300000,
+        "minimum": 10000,
+        "maximum": 3600000,
+        "description": "Close the browser and delete its temporary profile after this long without a call."
+      },
+      "searchUrl": {
+        "type": "string",
+        "default": "",
+        "description": "SearXNG base URL for web_search, e.g. http://127.0.0.1:8888 (its JSON format must be enabled). Empty turns web_search off: it then fails and says so."
+      },
+      "searchEngines": {
+        "type": "string",
+        "default": "",
+        "description": "Comma-separated SearXNG engines web_search asks, e.g. yandex,brave. Empty lets the instance choose."
+      },
+      "searchTimeoutMs": {
+        "type": "integer",
+        "default": 20000,
+        "minimum": 2000,
+        "maximum": 60000,
+        "description": "How long web_search waits for the search service."
+      }
+    },
+    "additionalProperties": false
+  }
+}

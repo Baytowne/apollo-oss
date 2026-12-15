@@ -1,0 +1,90 @@
+/* Artifacts v2: Theater Stage overlay or docked side pane, header artifact switcher, Fit/1280/390 viewport scaler. */
+/* --artifacts-size is the owner's dragged width when docked; capped so the chat keeps at least 380px beside it.
+   The extra .review-open outranks styles.css's `.app.review-open { --review-w: 400px }`, which loads after this file. */
+.app.review-open.artifacts-open { --review-w: min(var(--artifacts-size, 640px), max(360px, 100vw - var(--rail-w) - 380px)); --rail-reserve: 1100px; }
+@media (max-width: 1100px) { .app.review-open.artifacts-open { --review-w: 0px; --rail-reserve: 560px; } .artifacts-open .review-shell { width: min(var(--artifacts-size, 560px), 94vw); } }
+@media (max-width: 700px) { .artifacts-open .review-shell { width: 100%; } .artifacts-handle { display: none; } }
+
+/* Theater Stage overlay: spacious ~94% viewport canvas so full desktop artifacts breathe without squishing. */
+.artifacts-backdrop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px 24px; background: rgb(0 0 0 / .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: reveal var(--fast) var(--ease); }
+.app.desktop .artifacts-backdrop { padding-top: calc(var(--titlebar-h, 44px) + 12px); -webkit-app-region: no-drag; app-region: no-drag; }
+.artifacts-stage { width: min(1480px, 100%); height: min(940px, 100%); display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--canvas); box-shadow: 0 24px 64px rgb(0 0 0 / .62), 0 0 0 1px rgb(255 255 255 / .04) inset; overflow: hidden; }
+@media (max-width: 700px) {
+  .artifacts-backdrop { padding: 0; }
+  .artifacts-stage { width: 100%; height: 100%; border: 0; border-radius: 0; }
+}
+
+/* The docked pane's left edge, drawn like the sidebar's divider. While dragging, the page's frame stops taking pointer. */
+.artifacts-handle { position: absolute; z-index: 4; top: 0; bottom: 0; left: -5px; width: 9px; cursor: col-resize; touch-action: none; }
+.artifacts-handle::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: transparent; transition: background-color var(--fast) var(--ease); }
+.artifacts-handle:hover::after, .artifacts-handle.dragging::after { background: var(--line-3); }
+.artifacts-handle:focus-visible { outline: none; }
+.artifacts-handle:focus-visible::after { left: 3px; width: 3px; border-radius: 2px; background: var(--focus); }
+.app:has(.artifacts-handle.dragging) { cursor: col-resize; user-select: none; }
+.app:has(.artifacts-handle.dragging) .artifact-frame { pointer-events: none; }
+
+.artifacts { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+/* Single compact toolbar row: switcher + version + viewport + info + stage/dock + close. */
+.artifact-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--line); background: var(--sidebar); }
+.artifact-bar-left { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.artifact-heading { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--fg); }
+.artifact-heading .icon { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.artifact-switcher { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--fg); text-align: left; }
+.artifact-switcher:hover, .artifact-switcher[aria-expanded="true"] { background: var(--hover); border-color: var(--line-2); }
+.artifact-switcher .icon { flex: none; width: 15px; height: 15px; color: var(--muted); }
+.artifact-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-md); font-weight: 600; }
+.artifact-count { flex: none; padding: 1px 6px; border-radius: 999px; background: var(--selected); color: var(--muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Popover list for switching between the chat's artifacts without burning 30% vertical height. */
+.artifact-list { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: min(360px, 80vw); max-height: 320px; overflow-y: auto; list-style: none; margin: 0; padding: 6px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--raised); box-shadow: var(--pop-shadow); display: flex; flex-direction: column; gap: 2px; }
+.artifact-list button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--fg-2); text-align: left; }
+.artifact-list button:hover { background: var(--hover); color: var(--fg); }
+.artifact-list button[aria-current="true"] { background: var(--selected); color: var(--fg); font-weight: 600; }
+.artifact-list-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artifact-list small { flex: none; color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.artifact-controls { flex: none; display: flex; align-items: center; gap: 6px; }
+.artifact-version select { height: 30px; max-width: 180px; padding: 0 8px; border-radius: 8px; font-size: var(--text-sm); background: var(--well); border-color: var(--line-2); }
+
+/* Segmented viewport selector: Fit | 1280 | 390. */
+.artifact-viewport-seg { display: inline-flex; align-items: center; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--well); }
+.artifact-viewport-seg button { height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.artifact-viewport-seg button:hover { color: var(--fg); background: transparent; }
+.artifact-viewport-seg button.on { background: var(--raised-2); color: var(--fg); }
+@media (max-width: 560px) { .artifact-viewport-seg { display: none; } }
+
+.artifact-info-btn.on { background: var(--selected); color: var(--fg); }
+.artifact-bar .review-close { position: static; top: auto; right: auto; }
+
+.artifacts-note { margin: 16px; color: var(--muted); font-size: var(--text-sm); }
+.artifact-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.artifact-meta { flex: none; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 14px; border-bottom: 1px solid var(--line); background: var(--well); color: var(--muted); font-size: var(--text-sm); }
+.artifact-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artifact-warning { flex: none; margin: 8px 12px 0; padding: 6px 10px; border-left: 2px solid var(--warn); border-radius: 4px; background: var(--warn-bg); color: var(--fg-2); font-size: var(--text-sm); }
+.artifact-warning summary { cursor: pointer; }
+.artifact-warning ul { margin: 6px 0 0; padding-left: 18px; }
+.artifact-warning code { overflow-wrap: anywhere; }
+
+/* Responsive canvas host: Fit fills edge-to-edge; Desktop 1280 auto-scales cleanly; Mobile 390 frames cleanly. */
+.artifact-canvas { flex: 1; min-width: 0; min-height: 0; position: relative; display: flex; justify-content: center; background: var(--well); overflow: hidden; }
+.artifact-canvas.viewport-fit { padding: 0; }
+.artifact-canvas.viewport-mobile { padding: 14px; overflow-y: auto; }
+.artifact-canvas.viewport-desktop { padding: 0; }
+
+/* Pages are written for a white document; the sandbox gets one, whatever Apollo's theme. */
+.artifact-frame { display: block; width: 100%; height: 100%; min-height: 240px; border: 0; background: #fff; }
+.artifact-device-mobile { max-width: 100%; height: 100%; border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgb(0 0 0 / .45); }
+.artifact-device-desktop { position: relative; height: 100%; overflow: hidden; background: #fff; }
+.artifact-desktop-inner { height: 100%; transform-origin: top left; }
+.artifact-scale-badge { position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 3px 8px; border: 1px solid var(--line-2); border-radius: 999px; background: rgb(15 15 17 / .88); color: var(--fg-2); font: 11px/1.4 var(--mono); pointer-events: none; backdrop-filter: blur(4px); }
+
+/* Transcript artifact card */
+.artifact-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 6px 0; }
+.artifact-card-open { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 9px 13px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--raised); color: var(--fg-2); text-align: left; }
+.artifact-card-open:hover { background: var(--raised-2); border-color: var(--line-3); color: var(--fg); }
+.artifact-card-open .icon { flex: none; width: 17px; height: 17px; color: var(--lilac); }
+.artifact-card-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artifact-card-text strong { color: var(--fg); font-weight: 600; }
+.artifact-card-action { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--selected); color: var(--fg); font-size: var(--text-sm); font-weight: 500; }
+.artifact-card-warn { color: var(--warn); font-size: var(--text-sm); }

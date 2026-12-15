@@ -1,0 +1,369 @@
+/* Settings: a full-window page with a sidebar, like the Codex and Claude desktop apps. Pages are titled groups of rows
+   in rounded containers; controls stay compact. Scoped to .settings-shell so the rest of the shell is unaffected. */
+
+/* Page frame: fills the window instead of floating as a dialog. */
+.overlay:has(.settings-shell) { padding: 0; background: var(--canvas); }
+.overlay:has(.settings-shell):focus-visible > .modal { outline: none; }
+.overlay .modal:has(.settings-shell) { width: 100%; height: 100%; max-height: 100%; border: 0; border-radius: 0; box-shadow: none; animation: none; background: var(--canvas); }
+.overlay .modal:has(.settings-shell) > header { display: none; }
+/* Desktop: the page's own title strip replaces the window title bar it covers. Every control in a dialog opts out of
+   dragging, so a dialog over the title bar's band stays clickable on the frameless Windows window. */
+.settings-titlebar { flex: none; display: flex; align-items: center; justify-content: space-between; height: 44px; padding-left: 16px; border-bottom: 1px solid var(--line); background: var(--sidebar); color: var(--muted); font-size: 12.5px; user-select: none; -webkit-app-region: drag; app-region: drag; }
+.settings-titlebar .titlebar-controls { -webkit-app-region: no-drag; app-region: no-drag; }
+dialog.overlay :is(button, a, input, select, textarea, label, summary, [role="tab"], [tabindex]:not([tabindex="-1"])) { -webkit-app-region: no-drag; app-region: no-drag; }
+.settings-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+
+/* Sidebar */
+.settings-shell .settings-nav { display: flex; flex-direction: column; gap: 18px; padding: 14px 10px 20px; border-right: 1px solid var(--line); background: var(--sidebar); overflow-y: auto; }
+.settings-shell .settings-back { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 30px; padding: 4px 10px 4px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; }
+.settings-shell .settings-back .icon { width: 14px; height: 14px; transform: rotate(180deg); }
+.settings-shell .settings-back:hover { background: var(--hover); color: var(--fg); }
+.settings-shell .settings-nav-group { display: grid; gap: 1px; }
+.settings-shell .settings-nav-group h4 { margin: 0 10px 4px; color: var(--faint); font-size: 11.5px; font-weight: 500; line-height: 1.4; }
+.settings-shell .settings-nav-group button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 5px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--fg-2); font-size: 13.5px; font-weight: 400; text-align: left; white-space: nowrap; }
+.settings-shell .settings-nav-group button .icon { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.settings-shell .settings-nav-group button:hover:not(:disabled) { background: var(--hover); color: var(--fg); }
+.settings-shell .settings-nav-group button[aria-current="page"] { background: var(--selected); color: var(--fg); font-weight: 500; }
+.settings-shell .settings-nav-group button[aria-current="page"] .icon { color: var(--fg); }
+.settings-shell .settings-mobile-nav { display: none; }
+
+/* Page column */
+.settings-shell .settings-panel { min-width: 0; overflow-y: auto; padding: 0; scrollbar-gutter: stable; scroll-padding: 24px; }
+.settings-shell .settings-page { width: min(720px, 100%); margin: 0 auto; padding: 40px 32px 64px; }
+/* Accounts read better side by side with the setup rail: this one page uses the whole panel. */
+.settings-shell .settings-page:has(.providers-layout) { width: 100%; }
+.settings-shell .settings-section-heading { margin: 0 0 24px; }
+.settings-shell .settings-section-heading h3 { margin: 0; color: var(--fg); font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+.settings-shell .settings-panel > .notice, .settings-shell .settings-page > .notice, .settings-shell .settings-page > .muted { margin: 0 0 16px; }
+
+/* Groups of rows */
+.settings-shell .settings-group { margin: 0 0 28px; }
+.settings-shell .settings-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; margin: 0 2px 8px; }
+.settings-shell .settings-group-head h4 { margin: 0; color: var(--fg-2); font-size: 13px; font-weight: 600; }
+.settings-shell .settings-group-body { border: 1px solid var(--line); border-radius: 12px; background: var(--raised); overflow: hidden; }
+.settings-shell .settings-group-note { margin: 8px 2px 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.settings-shell .settings-group-body > :not(:first-child), .settings-shell .settings-group-body > .provider-list > :not(:first-child) { border-top: 1px solid var(--line-2); }
+.settings-shell .settings-group-body > :is(p, .settings-empty, .settings-item, .settings-import, .settings-key, form, .notice, details, .muted) { margin: 0; padding: 12px 16px; }
+.settings-shell .settings-group-body > .notice { border-radius: 0; }
+.settings-shell .settings-empty { color: var(--muted); font-size: 13px; }
+
+/* Rows: label and detail on the left, one compact control on the right. */
+.settings-shell .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 52px; margin: 0; padding: 10px 16px; border: 0; }
+.settings-shell .settings-group-body .settings-row + .settings-row, .settings-shell .settings-item .settings-row + .settings-row { border-top: 1px solid var(--line-2); }
+.settings-shell .settings-row > :first-child { flex: 1; min-width: 0; color: var(--fg); font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.settings-shell .settings-row small { display: block; max-width: 56ch; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.settings-shell .settings-row .mono { font-size: 12.5px; }
+.settings-shell .settings-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.settings-shell .settings-item { padding: 0 !important; }
+.settings-shell .settings-item > .settings-row { padding: 10px 16px; }
+.settings-shell .settings-item > :not(.settings-row) { margin: 0 16px 12px; }
+.settings-shell .settings-item-note { margin: 12px 16px 8px !important; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+/* Controls: one size everywhere. */
+.settings-shell button { min-height: 30px; padding: 4px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--raised-2); color: var(--fg); font-size: 13px; font-weight: 500; }
+.settings-shell button:hover:not(:disabled) { background: var(--hover); border-color: var(--line-3); }
+.settings-shell button:disabled { opacity: .5; }
+.settings-shell button.primary { background: var(--fg); border-color: var(--fg); color: var(--canvas); }
+.settings-shell button.primary:hover:not(:disabled) { background: var(--fg-2); border-color: var(--fg-2); }
+.settings-shell button.danger { color: var(--bad-fg); }
+.settings-shell :is(.text-button, .link-button, .icon-button) { min-height: 0; padding: 0; border: 0; background: transparent; }
+.settings-shell :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) { min-height: 30px; padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--canvas); color: var(--fg); font-size: 13px; }
+.settings-shell textarea { padding: 8px 10px; }
+.settings-shell input::placeholder, .settings-shell textarea::placeholder { color: var(--faint); }
+.settings-shell :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.settings-shell .settings-row > .picker { flex: none; max-width: 55%; }
+.settings-shell .settings-row .picker-trigger { min-height: 30px; padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--raised-2); color: var(--fg); font-size: 13px; }
+.settings-shell .settings-row .picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-shell .settings-row .picker-menu { width: min(360px, calc(100vw - 48px)); }
+.settings-shell .settings-row > :is(input:not([type="checkbox"]), select) { flex: none; width: min(300px, 50%); }
+.settings-shell .settings-toggle { width: 34px; height: 20px; border-color: var(--line-2); background: var(--raised-2); }
+.settings-shell .settings-toggle::after { top: 2px; left: 2px; width: 14px; height: 14px; }
+.settings-shell .settings-toggle:checked { background: var(--fg); border-color: var(--fg); }
+.settings-shell .settings-toggle:checked::after { transform: translateX(14px); background: var(--canvas); }
+.settings-shell .settings-inline { display: flex; align-items: center; gap: 8px; width: min(380px, 60%); flex-wrap: nowrap; }
+.settings-shell .settings-group-body > form.settings-inline, .settings-shell .settings-item form.settings-inline { width: auto; }
+.settings-shell .settings-inline > input:not([type="checkbox"]):not([type="range"]) { flex: 1; min-width: 0; }
+.settings-shell kbd { padding: 2px 7px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--raised-2); color: var(--fg-2); font-family: var(--mono); font-size: 11.5px; }
+.settings-shell .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* Disclosures inside a group (core address, Claude API key, plugin settings and keys). */
+.settings-shell .settings-advanced { margin: 0; padding: 0; border: 0; }
+.settings-shell details > summary { display: flex; align-items: center; gap: 8px; min-height: 30px; color: var(--fg-2); font-size: 13px; cursor: pointer; list-style: none; }
+.settings-shell details > summary::-webkit-details-marker { display: none; }
+.settings-shell details > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 4px 0 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--fast) var(--ease); }
+.settings-shell details[open] > summary::before { transform: rotate(45deg); }
+.settings-shell details > summary:hover { color: var(--fg); }
+.settings-shell details[open] > :not(summary) { margin-top: 10px; }
+.settings-shell details .settings-row { padding: 10px 0; }
+.settings-shell .settings-key { padding: 0; border: 0; background: transparent; }
+.settings-shell .settings-key .settings-row { padding: 0 0 8px; min-height: 0; }
+.settings-shell .settings-key .settings-inline { width: 100%; }
+.settings-shell .settings-key-note, .settings-shell .settings-key-status { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.settings-shell .settings-import { border: 0; border-radius: 0; background: transparent; font-size: 13px; }
+.settings-shell .settings-import .settings-row { padding: 0 0 8px; min-height: 0; }
+.settings-shell .settings-import .settings-inline { width: 100%; }
+
+/* Providers */
+.settings-shell .provider-search { position: relative; display: flex; align-items: center; margin: 0 0 20px; }
+.settings-shell .provider-search .icon { position: absolute; left: 11px; width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+.settings-shell .provider-search input { width: 100%; min-height: 36px !important; padding-left: 34px !important; border-radius: 10px !important; background: var(--raised) !important; }
+.settings-shell .provider-list { margin: 0; background: transparent; }
+.settings-shell .provider-list > .provider-card { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 0; margin: 0; padding: 10px 16px !important; border: 0; border-radius: 0; background: transparent; }
+.settings-shell .provider-card > * { grid-column: 1 / -1; }
+.settings-shell .provider-card > .provider-head { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.settings-shell .provider-card > .provider-actions { grid-column: 2; grid-row: 1; display: flex; gap: 8px; margin: 0; }
+.settings-shell .provider-card > :is(.provider-note, .provider-message, .settings-inline, .provider-flow, .provider-confirm, .notice, [role="alert"]) { margin: 8px 0 2px 44px; }
+.settings-shell .provider-card > .settings-inline { width: auto; }
+.settings-shell .provider-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.settings-shell .provider-logo { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised-2); color: var(--fg); }
+.settings-shell .provider-logo svg { width: 18px; height: 18px; }
+.settings-shell .provider-logo.is-image > img { width: 20px; height: 20px; }
+.settings-shell .provider-logo.is-monogram { border-color: transparent; background: hsl(var(--mono-hue, 30) 36% 32%); color: #fff; font: 600 15px/1 var(--sans); }
+.settings-shell .custom-api-logo { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.settings-shell .custom-api-logo > div { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.settings-shell .custom-api-logo > div > span { color: var(--fg-2); font-size: 12.5px; }
+.settings-shell .custom-api-logo > div > small { color: var(--muted); font-size: 12px; }
+.settings-shell .custom-api-logo label.button { position: relative; overflow: hidden; display: inline-flex; align-items: center; padding: 7px 14px; border: 1px solid var(--line-2); border-radius: var(--r); background: rgb(255 255 255 / .04); line-height: 20px; cursor: pointer; }
+.settings-shell .custom-api-logo label.button:hover { background-color: rgb(255 255 255 / .08); border-color: var(--line-3); }
+.settings-shell .custom-api-logo label.button:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.settings-shell .custom-api-logo label.button.is-disabled { opacity: .55; cursor: default; }
+.settings-shell .provider-name { display: grid; min-width: 0; }
+.settings-shell .provider-name h4 { margin: 0; color: var(--fg); font-size: 13.5px; font-weight: 500; }
+.settings-shell .provider-name small { overflow: hidden; color: var(--muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.settings-shell .provider-state { flex: none; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.settings-shell .provider-card:is([data-phase="signed_out"], [data-phase="checking"], [data-phase="waiting"]) .provider-state { display: none; }
+.settings-shell .provider-note, .settings-shell .provider-message { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.settings-shell .provider-confirm { padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--raised-2); }
+.settings-shell .provider-confirm p { margin: 6px 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.settings-shell .provider-confirm .provider-actions { display: flex; gap: 8px; }
+
+/* Custom APIs */
+.settings-shell .custom-api-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 10px 16px; }
+.settings-shell .custom-api-summary { display: grid; gap: 1px; min-width: 0; }
+.settings-shell .custom-api-summary strong { color: var(--fg); font-size: 13.5px; font-weight: 500; }
+.settings-shell .custom-api-summary span, .settings-shell .custom-api-summary small { overflow: hidden; color: var(--muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.settings-shell .custom-api-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.settings-shell .custom-api-remove { grid-column: 2; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+.settings-shell .custom-api-remove p { margin: 0 0 8px; }
+.settings-shell .custom-api-remove button + button { margin-left: 8px; }
+.settings-shell .custom-api-form { display: grid; gap: 12px; padding: 16px !important; }
+.settings-shell .custom-api-form h4 { margin: 0; font-size: 13.5px; }
+.settings-shell .custom-api-form > label { display: grid; gap: 5px; color: var(--fg-2); font-size: 12.5px; }
+.settings-shell .custom-api-form :is(input:not([type=checkbox]), textarea) { width: 100%; min-width: 0; }
+.settings-shell .custom-api-form > p { margin: -4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.settings-shell .custom-api-form .custom-api-clear { display: flex; align-items: center; gap: 8px; }
+.settings-shell .custom-api-form .custom-api-actions { grid-column: auto; margin: 0; }
+
+/* Claude Design & artifacts: one card, its single Claude chats sign-in as a compact row. */
+.settings-shell .provider-list > .provider-card.claude-design > .provider-note { margin-top: 4px; font-size: 12.5px; }
+.settings-shell .provider-card > .design-rows { margin: 10px 0 2px 44px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--raised-2); }
+.settings-shell .design-row { padding: 8px 12px; }
+.settings-shell .design-row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.settings-shell .design-row-name { display: grid; min-width: 0; }
+.settings-shell .design-row-name strong { color: var(--fg); font-size: 13px; font-weight: 500; }
+.settings-shell .design-row-name small { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.settings-shell .design-row .provider-actions { flex: none; display: flex; gap: 8px; margin: 0; }
+.settings-shell .design-row > :is(.provider-note, .provider-message, .notice) { margin: 6px 0 2px; }
+.settings-shell .design-row > .provider-flow { margin-top: 8px; padding-top: 10px; }
+.settings-shell .design-row .provider-note a { color: var(--fg-2); }
+.settings-shell .provider-card > .design-closing { font-size: 12px; }
+
+/* Narrow windows: the sidebar becomes a section menu; rows stack their control under the label. */
+@media (max-width: 700px) {
+  .settings-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .settings-shell .settings-nav { display: none; }
+  .settings-shell .settings-mobile-nav { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--sidebar); color: var(--muted); font-size: 13px; }
+  .settings-shell .settings-mobile-nav select { flex: 1; min-width: 0; min-height: 40px; }
+  .settings-shell .settings-page { padding: 24px 16px 40px; }
+  .settings-shell .settings-row { flex-wrap: wrap; gap: 10px; }
+  .settings-shell .settings-row:has(> :is(.picker, input:not([type="checkbox"]), select, .settings-inline)) > :first-child { flex-basis: 100%; }
+  .settings-shell .settings-row > :is(.picker, input:not([type="checkbox"]), select, .settings-inline) { width: 100%; max-width: 100%; }
+  .settings-shell .settings-row .picker-menu { left: 0; right: auto; width: min(350px, calc(100vw - 40px)); }
+  .settings-shell button, .settings-shell :is(input:not([type="checkbox"]):not([type="range"]), select), .settings-shell .settings-row .picker-trigger { min-height: 40px; }
+  .settings-shell .provider-card > :is(.provider-note, .provider-message, .settings-inline, .provider-flow, .provider-confirm, .notice, [role="alert"]) { margin-left: 0; }
+  .settings-shell .provider-card > .settings-inline { flex-wrap: wrap; }
+  .settings-shell .provider-card > .design-rows { margin-left: 0; }
+  .settings-shell .design-row-head { flex-wrap: wrap; }
+}
+
+.settings-shell .settings-mobile-back { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; }
+.settings-shell .settings-mobile-back .icon { width: 18px; height: 18px; transform: rotate(180deg); }
+
+/* A group must not clip its model/default picker when it opens. */
+.settings-shell .settings-group-body:has(.picker-menu) { overflow: visible; position: relative; z-index: 12; }
+
+/* Model roles: name and purpose on the left, model, effort and remove on the right. */
+.model-roles .roles-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.model-roles .roles-toolbar p { margin: 0; }
+.model-roles .role-saving { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.model-roles .role-name { font-family: var(--mono); font-size: 12.5px; }
+.model-roles .role-controls { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.model-roles .role-controls .picker { min-width: 0; max-width: 260px; }
+.model-roles .role-controls select { flex: none; min-width: 0; width: 158px; }
+.model-roles .role-add { flex-wrap: wrap; gap: 8px; }
+.model-roles .role-add input { flex: 1 1 140px; min-width: 0; }
+.model-roles .role-problem { flex-basis: 100%; color: var(--bad-fg); }
+@media (max-width: 700px) {
+  .model-roles .role-controls { width: 100%; }
+  .model-roles .role-controls .picker { flex: 1; max-width: none; }
+}
+.model-roles .role-row { flex-wrap: wrap; }
+.model-roles .role-fallbacks { flex-basis: 100%; margin-top: -4px; }
+.model-roles .role-fallbacks .fallback-control { margin: 0; }
+
+.settings-shell .usage-lead { margin: -8px 2px 16px; }
+.settings-shell .usage-account { color: var(--muted); font-size: 12.5px; }
+.sheet .usage-glance { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.sheet .usage-out { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--bad-bg); color: var(--bad-fg); }
+.sheet .usage-out strong { font-size: 13px; }
+.sheet .usage-out span { min-width: 0; overflow-wrap: anywhere; }
+.sheet .usage-out[data-credits] { background: var(--warn-bg); color: var(--warn-fg); }
+
+.modal:has(.usage-dialog-body) { display: flex; flex-direction: column; width: min(780px, 100%); height: min(760px, 100%); max-height: 100%; padding: 0; overflow: hidden; }
+.modal:has(.usage-dialog-body) > header { flex: none; margin: 0; padding: 12px 16px 12px 24px; border-bottom: 1px solid var(--line); }
+.modal:has(.usage-dialog-body) > header .icon-button { margin-right: 0; }
+.usage-dialog-body { flex: 1; min-height: 0; overflow: hidden; }
+.usage-dialog-panel { height: 100%; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+.usage-dialog-page { width: min(720px, 100%); margin: 0 auto; padding: 18px 20px 24px; }
+@media (max-width: 700px) {
+  .modal:has(.usage-dialog-body) { width: 100%; height: 100%; max-height: 100%; border: 0; border-radius: 0; }
+  .usage-dialog-page { padding: 14px 12px 24px; }
+}
+/* Usage, Analytics and Providers use the wider page: their cards sit side by side. */
+.settings-shell .settings-page:has(.providers-page, .usage-overview, .analytics) { width: min(1240px, 100%); }
+
+/* ---------- Analytics (4c): totals as tiles, tokens by day, then models beside request kinds, the estimate apart ---------- */
+.settings-shell .analytics { container-type: inline-size; }
+.settings-shell .analytics-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+.settings-shell .analytics-ranges { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--well); }
+.settings-shell .analytics-ranges button { min-height: 28px; padding: 3px 11px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; }
+.settings-shell .analytics-ranges button[aria-pressed="true"] { background: var(--raised-2); color: var(--fg); }
+.settings-shell .analytics-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.settings-shell .analytics-stat { min-width: 0; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--raised); }
+.settings-shell .analytics-stat dt, .settings-shell .analytics-stat small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.settings-shell .analytics-stat dd { margin: 0; }
+.settings-shell .analytics-stat strong { display: block; margin-top: 3px; color: var(--fg); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.settings-shell .analytics-stat small { margin-top: 4px; color: var(--faint); font-size: 12px; }
+/* The estimate is never a price anyone was charged: dashed, and dimmer than the reported figures. */
+.settings-shell .analytics-stat-estimate { border-style: dashed; border-color: var(--line-3); }
+.settings-shell .analytics-stat-estimate strong { color: var(--fg-2); }
+.settings-shell .analytics[aria-busy="true"] .analytics-stats { opacity: .5; }
+.settings-shell .analytics-note { display: block; margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.settings-shell .analytics-day strong { flex: none; color: var(--fg); font-size: 13px; font-variant-numeric: tabular-nums; }
+.settings-shell .analytics-day small a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Tokens by day: input, cache read and output stacked, each bar to the same scale. */
+.settings-shell .analytics-chart-card { padding: 14px 16px; }
+.settings-shell .analytics-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
+.settings-shell .analytics-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.settings-shell .analytics-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.settings-shell .analytics-chart { display: flex; align-items: flex-end; gap: 5px; height: 200px; padding: 0 2px; }
+.settings-shell .analytics-chart-day { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; max-width: 56px; min-width: 0; height: 100%; }
+.settings-shell .analytics-chart-day i { display: block; flex: none; border-radius: 2px; }
+.settings-shell .analytics-chart-day:hover i { filter: brightness(1.15); }
+.settings-shell .analytics-k-input { background: var(--fg-2); }
+.settings-shell .analytics-k-cache { background: #3f3f46; box-shadow: inset 0 0 0 1px var(--line-3); }
+.settings-shell .analytics-k-output { background: #71717a; }
+.settings-shell .settings-group-body > .analytics-day-list { padding: 10px 16px; }
+.settings-shell .analytics-day-list > summary { color: var(--muted); }
+.settings-shell .analytics-day-list[open] > .settings-row { margin-top: 0; }
+.settings-shell .analytics-day-list .settings-row + .settings-row { border-top: 1px solid var(--line-2); }
+
+.settings-shell .analytics-breakdowns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; margin: 0 0 28px; }
+.settings-shell .analytics-breakdowns > .settings-group { margin: 0; }
+.settings-shell .analytics-table { width: 100%; border-collapse: collapse; color: var(--fg); font-size: 13px; }
+.settings-shell .analytics-table :is(th, td) { padding: 8px 12px; border-top: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+.settings-shell .analytics-table :is(th, td):first-child { padding-left: 16px; }
+.settings-shell .analytics-table :is(th, td):last-child { padding-right: 16px; }
+.settings-shell .analytics-table thead th { border-top: 0; color: var(--faint); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.settings-shell .analytics-table tbody th { color: var(--fg); font-weight: 400; overflow-wrap: anywhere; }
+.settings-shell .analytics-table tbody th small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.settings-shell .analytics-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.settings-shell .analytics-table strong { font-weight: 600; }
+.settings-shell .analytics-table td.analytics-price { max-width: 140px; white-space: normal; }
+.settings-shell .analytics-table td.analytics-price[data-none] { color: var(--faint); }
+
+.settings-shell .analytics-estimate > .settings-group-body { border-style: dashed; border-color: var(--line-3); background: transparent; }
+.settings-shell .analytics-estimate-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; background: rgb(255 255 255 / .06); color: var(--fg-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
+
+@container (max-width: 760px) {
+  .settings-shell .analytics-breakdowns { grid-template-columns: minmax(0, 1fr); }
+  .settings-shell .analytics-chart { height: 150px; gap: 3px; }
+}
+@media (max-width: 700px) {
+  .settings-shell .analytics-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-shell .analytics-ranges button, .settings-shell .analytics-refresh { min-height: 44px; }
+  .settings-shell .analytics-table :is(th, td) { padding: 8px; }
+}
+
+/* ---------- Providers & Models (4a): the default model on top, subscriptions and local beside API keys ---------- */
+.providers-page { display: flex; flex-direction: column; container-type: inline-size; }
+/* Read first, yet the setup card stays after the accounts in the page order, so keyboard focus reaches it where it did. */
+.providers-page > .notice { order: -3; margin: 0 0 16px; }
+.providers-lead { order: -2; margin: -16px 2px 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.settings-shell .providers-setup { order: -1; margin: 0 0 20px; }
+.settings-shell .providers-setup > .settings-group-head { display: none; }
+.settings-shell .providers-setup .setup-default { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border: 0; }
+.settings-shell .providers-setup .setup-default > div { flex: 1; min-width: 0; }
+.settings-shell .providers-setup .setup-default > div > span { display: block; color: var(--fg); font-size: 14px; font-weight: 500; }
+.settings-shell .providers-setup .setup-default > div > small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.settings-shell .providers-setup .setup-default > .picker { flex: none; min-width: 260px; max-width: 50%; }
+.settings-shell .providers-setup .picker-trigger { width: 100%; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--raised-2); color: var(--fg); font-size: 13px; }
+.settings-shell .providers-setup .picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-shell .providers-setup .picker-menu { width: min(380px, calc(100vw - 48px)); }
+.settings-shell .providers-setup .setup-roles { padding: 10px 16px 12px; }
+.setup-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.setup-row > span:first-child { color: var(--muted); font-size: var(--text-sm); }
+.setup-roles { display: grid; gap: 6px; }
+.setup-role-list { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; padding: 0; list-style: none; }
+.setup-role-list li { display: flex; align-items: baseline; gap: 8px; font-size: var(--text-sm); }
+.setup-role-list li > span:first-child { color: var(--muted); }
+.modal-roles { max-height: 70vh; overflow: auto; }
+.settings-shell .provider-search { margin: 0 0 18px; }
+
+.providers-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.providers-column { min-width: 0; }
+.settings-shell .providers-group-note { color: var(--faint); font-size: 12.5px; font-weight: 500; }
+/* Too narrow for two columns: one, API keys after the subscriptions. */
+@container (max-width: 760px) {
+  .providers-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .settings-shell .providers-setup .setup-default { flex-wrap: wrap; }
+  .settings-shell .providers-setup .setup-default > .picker { min-width: 0; max-width: 100%; width: 100%; }
+}
+
+/* Provider rows: one account per row inside its group's card, the status and its button on the right. */
+.provider-grid { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
+.settings-shell .provider-grid > .provider-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 6px; min-height: 56px; margin: 0; padding: 10px 14px; border: 0; border-radius: 0; background: transparent; }
+.settings-shell .provider-grid > .provider-card + .provider-card { border-top: 1px solid var(--line-2); }
+.settings-shell .provider-grid > .provider-card > :not(.provider-head) { margin-left: 44px; }
+.settings-shell .provider-grid > .provider-card > .provider-actions { grid-column: 1 / -1; grid-row: auto; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+/* A card with nothing else to act on keeps its button on the name's line; otherwise the button follows what it acts on. */
+.settings-shell .provider-grid > .provider-card:not(:has(> :not(.provider-head, .provider-actions, .provider-facts, .provider-note, .provider-message))) > .provider-actions { grid-column: 2; grid-row: 1; margin: 0; }
+.settings-shell .provider-grid > .provider-card[data-phase="error"], .settings-shell .provider-grid > .provider-card[data-phase="needs_reauth"] { box-shadow: inset 3px 0 0 color-mix(in oklab, var(--warn-fg) 55%, transparent); }
+.settings-shell .provider-grid > .provider-card > .design-rows { margin-top: 4px; }
+.provider-facts { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line-2); }
+.provider-facts .usage-window { padding: 0; background: none; border: 0; }
+.provider-facts .usage-window-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--text-sm); }
+.provider-facts .usage-window-top span { color: var(--muted); }
+.provider-facts .usage-window-top strong { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+.provider-facts .usage-window small, .provider-facts .usage-bar { display: none; }
+.provider-facts .usage-out { display: grid; gap: 1px; margin: 0; padding: 4px 0; font-size: var(--text-sm); }
+.provider-models { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.provider-failure { margin: 0; padding: 5px 8px; border-radius: var(--r-sm); font-size: var(--text-sm); color: var(--warn-fg); background: color-mix(in oklab, var(--warn-fg) 10%, transparent); }
+.provider-part + .provider-part { border-top: 1px solid var(--line-2); }
+
+/* The rest of the API-key catalog: folded under one row, open while a search is typed. */
+.settings-shell .settings-group-body > details.provider-more { padding: 0; }
+.settings-shell details.provider-more > summary { gap: 12px; min-height: 52px; padding: 8px 14px; }
+.settings-shell details.provider-more > summary > span { color: var(--fg); font-size: 13.5px; font-weight: 500; }
+.settings-shell details.provider-more > summary > small { color: var(--muted); font-size: 12.5px; }
+.settings-shell details.provider-more[open] > .provider-grid { margin-top: 0; border-top: 1px solid var(--line-2); }
+
+@media (max-width: 700px) {
+  .settings-shell .provider-grid > .provider-card > :not(.provider-head) { margin-left: 0; }
+  .providers-lead { margin-top: -12px; }
+}
+
+/* Always ask before: two inputs and Add on one line under the rules, wrapping on a narrow window. */
+.settings-shell .settings-group-body > form.ask-before-add { padding: 10px 16px; flex-wrap: wrap; }
+.settings-shell .settings-group-body > form.ask-before-add > input { flex: 1 1 200px; }

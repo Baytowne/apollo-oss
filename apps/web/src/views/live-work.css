@@ -1,0 +1,93 @@
+/* Current work (direction 2a collapsed, 2b open): one quiet surface above the composer. Collapsed it is a single
+   count/status header; open it lists every current descendant with its recorded step and checklist count. */
+.live-work-strip { min-width: 0; margin: 0 0 8px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--well); color: var(--fg-2); }
+.live-work-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); text-align: left; font-size: var(--text-sm); }
+.live-work-toggle:hover { color: var(--fg-2); }
+/* The visible heading; the section is already named "Current work", so assistive tech skips this copy. */
+.live-work-toggle::before { content: "Current work"; content: "Current work" / ""; order: 1; flex: none; color: var(--fg); font-weight: 500; }
+.live-work-chevron { order: 0; width: 14px; height: 14px; flex: none; transition: transform var(--fast) var(--ease); }
+.live-work-toggle[aria-expanded="true"] .live-work-chevron { transform: rotate(90deg); }
+.live-work-indicator { order: 2; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); flex: none; }
+.live-work-indicator:is(.waiting,.paused,.blocked) { background: var(--warn); }
+.live-work-indicator.failed { background: var(--bad); }
+.live-work-indicator.running { animation: pulse 1.6s ease-in-out infinite; }
+.live-work-summary { order: 3; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.live-work-overview { max-height: min(42vh, 350px); overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); }
+.live-work-row { border-top: 1px solid var(--line); }
+.live-work-row:first-child { border-top: 0; }
+.live-work-row > summary { list-style: none; cursor: pointer; min-height: 36px; padding: 6px 14px; }
+.live-work-row > summary:hover { background: var(--hover); }
+.live-work-row > summary::-webkit-details-marker { display: none; }
+
+/* One line per task: mark, name, step, checklist count (and an attention badge); the model line only once opened. */
+.live-work-content { display: grid; grid-template-columns: 9px minmax(0, 11rem) minmax(0, 1fr) auto auto; grid-template-areas: "mark name step progress badge" ". run run run run"; align-items: center; gap: 2px 10px; min-width: 0; min-height: 24px; }
+.live-work-mark { grid-area: mark; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg-2); }
+.live-work-mark:is(.waiting,.blocked) { box-shadow: inset 0 0 0 1.5px var(--warn); }
+.live-work-mark.paused { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.live-work-mark.queued { box-shadow: inset 0 0 0 1.5px var(--line-3); }
+.live-work-mark.failed { background: var(--bad); box-shadow: none; }
+.live-work-name { grid-area: name; display: grid; min-width: 0; }
+.live-work-title { color: var(--fg); font-size: var(--text-sm); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-work-parent { color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-work-step { grid-area: step; min-width: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-work-row:is(.waiting,.blocked) .live-work-step { color: var(--warn-fg); }
+.live-work-row.failed .live-work-step { color: var(--bad-fg); }
+.live-work-row[open] :is(.live-work-title, .live-work-parent, .live-work-step) { white-space: normal; overflow-wrap: anywhere; }
+.live-work-content .agent-checklist { grid-area: progress; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px; width: auto; max-width: none; }
+.live-work-content .agent-checklist-label { color: var(--faint); white-space: nowrap; }
+.live-work-content .agent-checklist progress { flex: none; width: 44px; }
+.live-work-content .agent-badge { grid-area: badge; justify-self: end; height: 20px; padding: 0 7px 0 6px; font-size: 11px; }
+.live-work-run { grid-area: run; display: none; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; padding-top: 2px; }
+.live-work-row[open] .live-work-run { display: flex; }
+.live-work-run .agent-model { color: var(--muted); font-size: 12px; }
+.live-work-run .agent-stats { justify-content: flex-start; }
+.live-work-run .agent-stats:empty { display: none; }
+
+.live-work-details { display: grid; gap: 10px; min-width: 0; padding: 4px 14px 12px 33px; }
+.live-work-details .agent-stats { justify-content: start; }
+.live-work-diagnostics { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: var(--text-sm); }
+.live-work-diagnostics dt { color: var(--muted); }
+.live-work-diagnostics dd { margin: 0; color: var(--fg-2); overflow-wrap: anywhere; }
+.live-work-toggle:focus-visible, .live-work-row > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* Background command jobs: one line each (mark, label, elapsed, where, Stop); alone it sits in the strip with no header. */
+.command-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 0 12px; border: 0; border-radius: inherit; background: transparent; color: var(--fg-2); font-size: 13px; }
+.command-fold:hover { background: var(--hover); color: var(--fg); }
+.command-fold .icon { width: 14px; height: 14px; }
+.command-fold[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.command-fold span { margin-left: auto; color: var(--muted); font-size: 12px; }
+.command-fold + .command-list { border-top: 1px solid var(--line); max-height: min(24dvh, 200px); overflow-y: auto; overscroll-behavior: contain; }
+.command-fold + .command-list .live-work-job-kind { display: none; }
+.live-work-job { padding: 6px 8px 6px 14px; container-type: inline-size; }
+@container (max-width: 520px) {
+  .live-work-job-line { flex-wrap: wrap; row-gap: 3px; }
+  .live-work-job-line .live-work-job-kind { display: none; }
+  .live-work-job-line .live-work-job-where { order: 1; max-width: 44%; }
+}
+.live-work-job-line { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 24px; }
+.live-work-job .live-work-mark { flex: none; }
+.live-work-job .live-work-mark.running { animation: pulse 1.6s ease-in-out infinite; }
+.live-work-job .live-work-mark.cancelling { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.live-work-job-kind { flex: none; color: var(--fg); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
+.live-work-job-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-2); font: 12px var(--mono); }
+.live-work-job-where { flex: none; max-width: min(20%, 12rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-size: 12px; }
+.live-work-job .agent-stats { flex: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.live-work-job-stop { flex: none; height: 26px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: transparent; color: var(--fg-2); font-size: 12px; }
+.live-work-job-stop:hover:not(:disabled) { border-color: var(--bad); color: var(--bad-fg); }
+.live-work-job-stop:disabled { opacity: .6; cursor: default; }
+.live-work-job-stop:focus-visible, .live-work-notice button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.live-work-job-note { display: block; margin: 2px 0 0 19px; color: var(--warn-fg); font-size: 12px; overflow-wrap: anywhere; }
+.live-work-notice { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 6px 14px; border-top: 1px solid var(--line); color: var(--warn-fg); font-size: 12px; }
+.live-work-single .live-work-notice:first-child { border-top: 0; }
+.live-work-notice span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.live-work-notice button { flex: none; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+@media(max-width:560px) {
+  .live-work-toggle { min-height: 40px; padding-inline: 12px; }
+  .live-work-row > summary { min-height: 44px; padding-inline: 12px; }
+  .live-work-content { grid-template-columns: 9px minmax(0, 1fr) auto; grid-template-areas: "mark name progress" ". step badge" ". run run"; }
+  .live-work-details { padding-left: 31px; }
+  .live-work-diagnostics { grid-template-columns: minmax(0,1fr); gap: 3px; }
+  .live-work-diagnostics dd { margin-bottom: 5px; }
+}
+@media(max-width:380px) { .live-work-toggle::before, .live-work-job-kind { display: none; } }
+@media(prefers-reduced-motion:reduce) { .live-work-strip * { animation: none !important; transition: none !important; } }

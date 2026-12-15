@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Host page for one Apollo artifact (a whole HTML page an agent published). The parent loads it in
+     <iframe sandbox="allow-scripts">: an opaque origin with no access to Apollo's page, storage or sign-in. This policy
+     (also sent as a header by the core) lets the page run its own inline code and nothing else: no network, no outside
+     scripts, styles, fonts, images or frames. Link clicks are swallowed, so the frame never navigates away. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+</head>
+<body>
+<script>
+(function () {
+  // Runs before the page: no peer connections (not covered by CSP), no navigation by links, errors reported.
+  var guard = "(function(){['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','RTCSessionDescription','RTCIceCandidate'].forEach(function(k){try{Object.defineProperty(window,k,{value:undefined,writable:false,configurable:false})}catch(e){}});"
+    + "addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a&&!/^#/.test(a.getAttribute('href')||'')){e.preventDefault();parent.postMessage({artifactBlocked:String(a.href).slice(0,300)},'*')}},true);"
+    + "addEventListener('error',function(e){parent.postMessage({artifactError:String(e.message||'error').slice(0,300)},'*')});})();";
+  var policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  addEventListener("message", function take(e) {
+    if (e.source !== parent || !e.data || typeof e.data.artifact !== "string") return;
+    removeEventListener("message", take);
+    // The policy and guard come first, so they hold before any of the page's own markup is parsed.
+    document.open();
+    document.write('<!doctype html><meta http-equiv="Content-Security-Policy" content="' + policy
+      + '"><meta http-equiv="x-dns-prefetch-control" content="off"><script>' + guard + '<\/script>' + e.data.artifact);
+    document.close();
+  });
+  parent.postMessage({ artifactReady: true }, "*");
+})();
+</script>
+</body>
+</html>

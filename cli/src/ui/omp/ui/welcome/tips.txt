@@ -1,0 +1,29 @@
+Type `/` at the start of your prompt to browse every command
+Press {action:app.thinking.cycle} to cycle the reasoning effort the model gets
+Press {action:app.model.select} for the model hub, or {action:app.model.selectTemporary} to switch this chat's model only
+Press {action:app.model.selectTemporary} (or `/switch opus:high`, `/switch @fast_scout`) to change this chat's model, {action:app.model.cycleForward} to cycle your role models
+`/resume` picks up any chat on this core, whichever device started it
+Paste a screenshot with {action:app.clipboard.pasteImage}, or type `@path/to/shot.png` to attach an image [NEW]
+Drag an image file into the terminal to attach it to your next message [NEW]
+Press {action:app.history.search} to search your prompt history and reuse a past message
+Press {key:up} on an empty prompt to bring back your last message
+Drop the word `ultrathink` in your message for the deepest reasoning the model offers — watch it glow as you type
+Say `orchestrate` in your message to have Apollo split the work across parallel agents — watch it glow as you type
+`/btw` asks a side question without adding it to the chat
+Press {action:app.message.followUp} while a reply runs to queue a follow-up, {action:app.message.dequeue} to take it back
+Type while a reply runs to steer it; {action:app.interrupt} stops it
+{action:app.tools.toggleVisibility} switches tool activity between detailed, concise and hidden
+Press {action:app.tools.expand} to open the full output of tool calls
+Press {action:app.thinking.toggle} to show or hide the model's thinking
+`/plan` turns on plan mode: Apollo proposes a plan before it changes anything
+`/goal` gives the chat an objective Apollo keeps working toward
+`/theme` switches between Apollo's dark and light themes, or your own from the cli/themes folder of your Apollo home
+`/copy` puts the last reply on your clipboard; `/copy code` takes its last code block
+`/hotkeys` lists every key; remap them in keybindings.yml in your Apollo home, in omp's format
+Plain `apollo` opens the same Apollo as the desktop app on this computer
+`/login` signs in with Bay ID so the models shared with your account show up
+`apollo -p "prompt"` prints a reply without opening the screen
+`apollo -c` continues the latest chat for this folder
+`/compact` summarizes older history to free up the context window
+`/context` shows how full the context window is
+Chats started here stay in the terminal: `/send` puts one in the Apollo app's chat list

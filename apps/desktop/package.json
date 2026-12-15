@@ -1,0 +1,20 @@
+{
+  "name": "@apollo/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Apollo desktop shell around apps/web",
+  "type": "commonjs",
+  "main": "dist/loader.js",
+  "scripts": {
+    "build": "tsc -b",
+    "dev": "npm run build && cross-env APOLLO_WEB_DEV=1 electron .",
+    "dev:canary": "npm run build && cross-env APOLLO_WEB_DEV=1 APOLLO_PRODUCT=canary electron .",
+    "start": "electron .",
+    "test": "node --test --test-reporter=tap dist/test/*.test.js"
+  },
+  "dependencies": {
+    "cross-env": "^10.1.0",
+    "electron": "^44.7.0",
+    "jose": "^6.2.12"
+  }
+}

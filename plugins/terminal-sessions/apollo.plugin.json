@@ -1,0 +1,10 @@
+{
+  "id": "terminal-sessions",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["shell", "connections"],
+  "contributes": {
+    "panels": [{ "id": "terminal", "title": "Terminal", "kind": "custom" }]
+  }
+}

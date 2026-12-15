@@ -1,0 +1,8 @@
+/* Show earlier messages: the first row of a chat that opened on its latest turns. */
+.history-earlier { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 8px 0 12px; color: var(--muted); font-size: var(--text-sm); }
+.history-button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--fg-2); font-size: var(--text-sm); }
+.history-button .icon { width: 14px; height: 14px; }
+.history-button:disabled { cursor: progress; opacity: .7; }
+.history-count { color: var(--faint); font-variant-numeric: tabular-nums; }
+.history-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 8px 12px; border: 1px solid var(--bad-line); border-radius: var(--r); background: var(--bad-bg); color: var(--bad-fg); }
+@media (pointer: coarse) { .history-button, .history-error button { min-height: 44px; } }

@@ -1,0 +1,27 @@
+/* Needs you and Working sit above Pinned as ordinary Codex sections; colour is state only, and a hollow agent mark means
+   an agent of that chat is working, never the chat itself. */
+.rail-section.warn { color: var(--warn-fg); }
+.rail-state > .rail-section { display: flex; align-items: center; gap: 8px; }
+.rail-count { margin-left: auto; padding-right: 2px; font-weight: 400; color: #6e6e6e; font-variant-numeric: tabular-nums; }
+/* A row wraps so the nested agent list takes its own full-width line under the title. */
+.rail-state .session { flex-wrap: wrap; }
+.rail-state .session-agents { flex: 0 0 100%; min-width: 0; }
+.session-sub { display: block; overflow: hidden; font-size: 12px; color: var(--faint); text-overflow: ellipsis; white-space: nowrap; }
+.session-sub.waiting_approval, .session-sub.agents_waiting { color: var(--warn-fg); }
+.session-agents { display: flex; flex-direction: column; gap: 0; padding: 0 0 4px 36px; }
+.session-agent { display: flex; gap: 8px; align-items: center; min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+.session-agent:hover { background: var(--hover); color: var(--fg-2); }
+.session-agent:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.session-agent-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-agent-more { padding: 2px 6px 0 20px; font-size: 12px; color: var(--faint); }
+.agent-mark { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.agent-mark.running { box-shadow: inset 0 0 0 1.5px var(--fg-2); }
+.agent-mark.waiting, .agent-mark.blocked { background: var(--warn); }
+.agent-mark.paused, .agent-mark.queued { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.agent-mark.failed { background: var(--bad); }
+.agent-mark.done { background: var(--ok); }
+.agent-mark.stopped, .agent-mark.idle { background: var(--line-3); }
+
+/* A pinned chat that moved into Needs you or Working keeps its pin, in the row's icon slot. */
+.session-pin { display: inline-grid; place-items: center; color: #8a8a8a; }
+.session-pin .icon { width: 14px; height: 14px; }

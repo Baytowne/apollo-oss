@@ -1,0 +1,15 @@
+/* Slash command menu and cards above the composer. */
+.slash-menu { max-height: min(320px, 45vh); overflow-y: auto; margin: 0 0 8px; padding: 6px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--raised-2); box-shadow: var(--pop-shadow); animation: pop var(--fast) var(--ease); }
+.slash-item { display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 7px 10px; border-radius: var(--r); cursor: pointer; font-size: var(--text-md); }
+.slash-item.active { background: var(--selected); }
+.slash-item.disabled { opacity: .55; }
+.slash-name { flex: none; color: var(--fg); font-family: var(--mono); }
+.slash-args { flex: none; color: var(--muted); font-family: var(--mono); font-size: var(--text-sm); }
+.slash-desc { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.slash-error { align-items: center; }
+.slash-error > span { flex: 1 1 auto; }
+.slash-error .icon-button { flex: none; margin: -4px -6px -4px 0; }
+.slash-card { max-height: 40vh; overflow-y: auto; margin: 0 0 8px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--raised); animation: rise var(--fast) var(--ease); }
+.slash-card header { display: flex; align-items: center; gap: 8px; }
+.slash-card h2 { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; color: var(--muted); font-size: var(--text-md); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.slash-card .icon-button { flex: none; margin-right: -6px; }

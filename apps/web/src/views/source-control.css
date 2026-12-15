@@ -1,0 +1,42 @@
+/* Source tab: the project's repository, in the reading column like Subagents. */
+.source-tab { flex: 1; min-height: 0; overflow: auto; width: 100%; max-width: calc(var(--col) + 48px); margin: 0 auto; padding: 16px 24px 32px; }
+.source-head { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--line-2); }
+.source-branch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: var(--text-lg); }
+.source-headline { font-size: var(--text-sm); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-root { font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-meta { display: flex; align-items: center; gap: 12px; font-size: var(--text-sm); }
+.source-section { padding: 14px 0 4px; }
+.source-section h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: var(--text); }
+.source-base { font-weight: 400; font-size: var(--text-sm); }
+.source-group { margin: 6px 0 10px; }
+.source-group h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; font-size: var(--text-sm); font-weight: 600; color: var(--fg-2); }
+.source-group h3 .text-button { margin-left: auto; }
+.source-files li.source-file { display: flex; align-items: center; gap: 6px; padding: 0; }
+.source-file-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 6px; margin: 0 -6px; border: 0; border-radius: 6px; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.source-file-main:hover, .is-open > .source-file-main { background: var(--hover); }
+.source-file-main:disabled { cursor: default; }
+.source-file-main:disabled:hover { background: transparent; }
+.source-file .fstat { flex: none; width: 1.2em; text-align: center; font-family: var(--mono); font-size: var(--text-sm); }
+.fstat.untracked { color: var(--add); } .fstat.added { color: var(--add); } .fstat.deleted { color: var(--del); } .fstat.conflicted { color: var(--warn-fg); }
+.source-counts { flex: none; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.source-counts .add { color: var(--add); } .source-counts .del { color: var(--del); }
+.source-file-actions { flex: none; display: flex; gap: 10px; opacity: 0; transition: opacity var(--fast) var(--ease); }
+.source-file:hover .source-file-actions, .source-file:focus-within .source-file-actions { opacity: 1; }
+@media (hover: none) { .source-file-actions { opacity: 1; } }
+.text-button.danger { color: var(--bad-fg, #f3a39b); }
+.source-note { margin: 8px 0 0; font-size: var(--text-sm); }
+.source-list { list-style: none; margin: 0; padding: 0; }
+.source-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; min-height: 30px; padding: 3px 0; font-size: var(--text-md); }
+.source-wt-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-wt-branch { color: var(--fg-2); }
+.source-branch-row.is-agent .source-branch-name { color: var(--accent); }
+.source-branch-row .source-file-main { flex-wrap: wrap; row-gap: 0; }
+.source-branch-meta { flex-basis: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
+.source-diff { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); }
+.source-diff h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: var(--text-md); overflow-wrap: anywhere; }
+.source-diff .diff { max-height: 70vh; overflow: auto; }
+/* A file or branch diff opens under its own row; collapsing it drops the text. */
+.source-files li.source-file, .source-branch-row { flex-wrap: wrap; }
+.source-file.is-open .source-file-actions { opacity: 1; }
+.source-file > .source-diff, .source-branch-row > .source-diff { flex-basis: 100%; min-width: 0; margin: 2px 0 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+.source-file > .source-diff h2, .source-branch-row > .source-diff h2 { margin-bottom: 6px; color: var(--muted); font-size: var(--text-sm); font-weight: 500; }

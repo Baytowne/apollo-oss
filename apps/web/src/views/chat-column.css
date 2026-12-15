@@ -1,0 +1,34 @@
+/* Chat column dock (desktop redesign 2a/2b): question, approvals, current work and the composer read as one stack on
+   the reading column. App renders the questions and approvals as siblings; these rules give them one width and rhythm. */
+.pending-questions, .pending-approvals {
+  flex: none; display: flex; flex-direction: column; gap: 8px;
+  /* 3px of padding keeps focus rings visible inside the scroll box; width and max-width absorb it. */
+  width: calc(100% - 42px); max-width: calc(var(--col) + 6px); margin: 3px auto 0; padding: 3px;
+  max-height: 40vh; overflow-y: auto; overscroll-behavior: contain;
+}
+.pending-questions + .pending-approvals { margin-top: 0; }
+@media (max-width: 700px) { .pending-questions, .pending-approvals { width: calc(100% - 14px); } }
+
+/* Docked approval: calm hairline surface matching QuestionCard; amber stays on the status indicator only. */
+.pending-approvals .request.approval.pinned { margin: 0; padding: 16px 20px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--raised); animation: none; }
+.request.approval.pinned .request-head { gap: 8px; font-size: var(--text-sm); }
+.request.approval.pinned .request-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+.request.approval.pinned .request-kind { flex: none; color: var(--warn-fg); font-weight: 500; }
+.request.approval.pinned .request-head strong { min-width: 0; margin-left: 4px; color: var(--fg); font-size: var(--text); font-weight: 600; }
+.request.approval.pinned .request-timer { color: var(--faint); font-size: 12px; }
+.request.approval.pinned .request-title { margin: 8px 0 6px; }
+/* A plain-language approval: the sentence leads, the exact command waits behind Show command. */
+.request.approval .request-reason { margin: 8px 0 6px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.request.approval .request-command { margin: 0 0 8px; }
+.request.approval .request-command > summary { cursor: pointer; color: var(--muted, inherit); font-size: 12px; width: fit-content; }
+.request.approval .request-command[open] > summary { margin-bottom: 6px; }
+.request.approval.pinned .request-actions { margin-top: 10px; }
+.request.approval.pinned .request-deny input { background: var(--well); border-color: var(--line-2); }
+@media (max-width: 520px) {
+  .request.approval.pinned .request-actions > button { flex: 1 1 auto; }
+}
+
+/* Quiet micro-footer below the composer: workspace/branch left, context ring right; three detail columns at Wide width. */
+@container (min-width: 900px) {
+  .status-left { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

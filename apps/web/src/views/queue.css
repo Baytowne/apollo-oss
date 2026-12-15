@@ -1,0 +1,13 @@
+.queue-chips { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; }
+.queue-chip { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 32px; padding: 2px 4px 2px 4px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--raised-2); color: var(--fg-2); font-size: var(--text-sm); animation: rise var(--fast) var(--ease); }
+.queue-chip-text { flex: 1 1 auto; min-width: 0; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.queue-chip-text:hover { background: var(--hover); color: var(--fg); }
+.queue-chip-files { color: var(--muted); }
+.queue-chip-steer { flex: none; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--fg); color: var(--on-primary); font-size: var(--text-sm); font-weight: 600; }
+.queue-chip-steer:hover { background: var(--primary-hover); }
+.queue-chip-remove { flex: none; width: 26px; height: 26px; }
+.queue-chip-remove .icon { width: 14px; height: 14px; }
+.queue-chip.agent { background: transparent; border-style: dashed; color: var(--muted); }
+.queue-chip.agent .queue-chip-text:hover { background: transparent; color: inherit; }
+.queue-chip-agent { color: var(--fg-2); font-weight: 600; }
+.queue-chip-wait { flex: none; padding: 0 8px; color: var(--faint); font-size: var(--text-sm); }

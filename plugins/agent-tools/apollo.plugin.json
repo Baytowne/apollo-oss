@@ -1,0 +1,151 @@
+{
+  "id": "agent-tools",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["fs", "shell"],
+  "contributes": {
+    "tools": [
+      {
+        "name": "read_file",
+        "description": "Read a text file with numbered lines. Relative paths resolve against the project root. Returns up to `limit` lines (default 2000) starting at 1-based line `offset`.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "File path, relative to the project root or absolute." },
+            "offset": { "type": "integer", "minimum": 1, "description": "1-based line to start at. Default 1." },
+            "limit": { "type": "integer", "minimum": 1, "description": "Maximum lines to return. Default 2000." }
+          },
+          "required": ["path"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "view_image",
+        "description": "Look at a PNG, JPEG, GIF or WebP image file (up to 10 MiB) on the chat's computer; you receive its pixels. The image is also shown inline in this chat as a stored preview (its SHA-256 is reported); this is showing, not saving or exporting: nothing is written to the owner's device or the computer. Relative paths resolve against the project root.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Image path, relative to the project root or absolute." }
+          },
+          "required": ["path"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "view_video",
+        "description": "Look at a video (MP4, MOV, WebM, MKV, an animated GIF, anything ffmpeg reads) on the chat's computer: returns evenly spaced still frames (count, default 8, at most 16, between optional start and end seconds; at most 768 px on the long side) as images with their times, plus the clip's duration, size, codec and frame rate. Use it to check a clip or GIF you made. The frames are taken on that computer with its own ffmpeg; when ffmpeg is missing it says how to install it (winget install Gyan.FFmpeg, brew install ffmpeg). The frames show inline in this chat as previews; nothing is written to the owner's device. Relative paths resolve against the project root.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Video path, relative to the project root or absolute." },
+            "start": { "type": "number", "minimum": 0, "description": "First second to sample from. Default 0." },
+            "end": { "type": "number", "minimum": 0, "description": "Last second to sample to. Default: the end of the video." },
+            "count": { "type": "integer", "minimum": 1, "maximum": 16, "description": "How many frames. Default 8, at most 16." }
+          },
+          "required": ["path"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "write_file",
+        "description": "Create or overwrite a file with the given content. Relative paths resolve against the project root.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "File path, relative to the project root or absolute." },
+            "content": { "type": "string", "description": "Full new file content." }
+          },
+          "required": ["path", "content"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "edit_file",
+        "description": "Replace one exact occurrence of old_string with new_string in a file. Fails if old_string matches zero or more than one time; include enough surrounding context to make it unique.",
+        "tier": "write",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "File path, relative to the project root or absolute." },
+            "old_string": { "type": "string", "description": "Exact text to replace; must occur exactly once." },
+            "new_string": { "type": "string", "description": "Replacement text." }
+          },
+          "required": ["path", "old_string", "new_string"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "list_dir",
+        "description": "List a directory's entries. Directories end with '/'. Defaults to the project root.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Directory path, relative to the project root or absolute. Default: project root." }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "glob",
+        "description": "Find files whose paths match a glob pattern (e.g. '**/*.ts', 'src/*.json'). Returns at most 200 paths.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pattern": { "type": "string", "description": "Glob pattern, matched relative to the search directory." },
+            "path": { "type": "string", "description": "Directory to search, relative to the project root or absolute. Default: project root." }
+          },
+          "required": ["pattern"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "grep",
+        "description": "Search file contents for a regular expression. Returns matching lines as path:line:text (context lines as path:line-text, groups split by --), or with output files the matching file paths, or with output count path:count per file; at most maxResults lines (default 200).",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pattern": { "type": "string", "description": "Regular expression to search for." },
+            "path": { "type": "string", "description": "File or directory to search, relative to the project root or absolute. Default: project root." },
+            "glob": { "type": "string", "description": "Only search files whose names match this glob, e.g. '*.ts'." },
+            "maxResults": { "type": "integer", "minimum": 1, "maximum": 200, "description": "Maximum lines to return. Default and cap 200." },
+            "output": { "type": "string", "enum": ["content", "files", "count"], "description": "content (default): matching lines; files: only paths of files with a match; count: matches per file." },
+            "case": { "type": "string", "enum": ["sensitive", "insensitive", "smart"], "description": "Letter case. Default sensitive; smart ignores case unless the pattern has an upper-case letter." },
+            "context": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Lines shown before and after each match (output content only)." }
+          },
+          "required": ["pattern"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "bash",
+        "description": "Run a shell command on the connection's platform shell. Runs in the project root unless cwd is given. Returns combined stdout/stderr and the exit code. Long output keeps its start and end, and names the full output files on the connection when they were kept.",
+        "tier": "exec",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "command": { "type": "string", "description": "Command line to execute." },
+            "cwd": { "type": "string", "description": "Working directory, relative to the project root or absolute. Default: project root." },
+            "timeoutMs": { "type": "integer", "minimum": 1, "description": "Timeout in milliseconds. Default 120000." }
+          },
+          "required": ["command"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "homeDir": { "type": "string", "description": "Apollo home whose credential files (.env, config.json, secrets/) glob and grep never show. Set by the core; default APOLLO_HOME, else ~/.apollo." }
+    },
+    "additionalProperties": false
+  }
+}

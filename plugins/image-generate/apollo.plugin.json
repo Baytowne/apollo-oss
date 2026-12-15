@@ -1,0 +1,104 @@
+{
+  "id": "image-generate",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "offByDefault": true,
+  "server": "dist/server.js",
+  "permissions": [
+    "network",
+    "secrets",
+    "plugins"
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "name": "image_generate",
+        "tier": "exec",
+        "description": "Generate one image with the image provider configured in Settings: an image API key or a LiteLLM route. Pass `images` (file paths on the chat's computer) to show the model reference pictures, e.g. a character to keep exactly, a style to match or a picture to edit; refer to them in the prompt as image 1, image 2 in the order given. Without `images` the model draws from the text alone and invents every detail it is not told. Saves the image under Apollo blobs, returns its path, MIME type, size, sha256, model and billing, and attaches the image so you can see it.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "maxLength": 16000,
+              "description": "What to draw."
+            },
+            "size": {
+              "type": "string",
+              "description": "WIDTHxHEIGHT supported by the model (e.g. 1024x1024, 1024x1536, 1536x1024) or auto; defaults to settings.size."
+            },
+            "images": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Reference images the model sees (PNG, JPEG or WebP, up to 10 MiB each, 40 MiB total), as paths on the chat's computer; relative paths resolve against the project root. Numbered image 1, image 2... in this order. Say in the prompt what to keep from each (identity, outfit, proportions) and what to take only as style."
+            },
+            "quality": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "low",
+                "medium",
+                "high"
+              ],
+              "description": "Render quality. Default auto; high for final artwork, low for quick drafts."
+            }
+          },
+          "required": [
+            "prompt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "title": "Image provider",
+        "enum": [
+          "chatgpt",
+          "litellm",
+          "apiKey"
+        ],
+        "description": "apiKey uses APOLLO_IMAGE_API_KEY over HTTPS; litellm uses APOLLO_LITELLM_KEY; chatgpt hands the request to the codex-agent plugin's image/generate and works only where that plugin is installed. Unset: litellm when an image model is set, otherwise none, and image_generate is not offered until one is configured."
+      },
+      "baseUrl": {
+        "type": "string",
+        "description": "OpenAI-compatible base URL. Defaults to local LiteLLM or https://api.openai.com/v1 for apiKey."
+      },
+      "model": {
+        "type": "string",
+        "default": "",
+        "description": "litellm/apiKey only: image model id served by that provider. Required there: activation fails and the tool stays absent when empty, a key is missing, or the provider does not list the model. The chatgpt route picks its own image model."
+      },
+      "size": {
+        "type": "string",
+        "default": "1024x1024",
+        "description": "Default image size."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "default": 120000,
+        "minimum": 5000,
+        "maximum": 600000,
+        "description": "Generation request timeout."
+      },
+      "outputDir": {
+        "type": "string",
+        "default": "",
+        "description": "Image directory. Empty uses <APOLLO_HOME>/blobs/image-generate."
+      }
+    },
+    "additionalProperties": false
+  },
+  "secretRefs": [
+    "APOLLO_LITELLM_KEY",
+    "APOLLO_IMAGE_API_KEY"
+  ]
+}

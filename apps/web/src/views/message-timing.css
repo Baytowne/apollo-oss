@@ -1,0 +1,13 @@
+/* Quiet Pure Codex hover metadata: tucked inline beside message actions instead of loud permanent rows. */
+.message-timing {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-left: 6px;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.message-timing time { cursor: default; }

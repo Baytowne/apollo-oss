@@ -1,0 +1,50 @@
+{
+  "id": "mcp-bridge",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["network", "shell", "secrets"],
+  "contributes": {
+    "tools": [
+      {
+        "name": "mcp_list",
+        "description": "List configured MCP servers and their tools. Without `server`, returns every server's state with tool names and one-line descriptions. With `server`, returns that server's tools with input schemas. Servers connect lazily on first use.",
+        "tier": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "server": { "type": "string", "description": "MCP server name. Omit to list all servers." }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "mcp_call",
+        "description": "Call a tool on a configured MCP server. Use mcp_list first for the tool's input schema. Arguments are capped at 64 KiB and output at 64 KiB of text.",
+        "tier": "exec",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "server": { "type": "string", "description": "MCP server name from mcp_list." },
+            "tool": { "type": "string", "description": "Tool name on that server." },
+            "arguments": { "type": "object", "description": "Tool arguments matching its input schema. Default {}." },
+            "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 600000, "description": "Request timeout in milliseconds. Default: server timeout or 60000." }
+          },
+          "required": ["server", "tool"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "secretRefs": ["APOLLO_MCP_CLAUDE_DESIGN_TOKEN"],
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "configPath": { "type": "string", "description": "MCP config file; relative paths resolve against APOLLO_HOME. Default <APOLLO_HOME>/import/mcp.json. Edits apply live without a plugin restart (watched, debounced ~300 ms, polled every 5 s; plugin/mcp-bridge/reload forces a re-read): added servers appear, removed ones close, changed ones reconnect lazily, unchanged ones keep their connection, and a malformed file keeps the last good servers and is reported as configError. ${VAR} references in command, args, env, cwd, url and headers resolve only from this plugin's secretRefs. HTTP entries with auth {type, clientId, audience, secretRef} whose type names a serviceTokens rule mint short-lived service tokens from that declared secret (other installed plugins may add secret names through secretRefsFor). HTTP entries with auth {type:\"oauth\", tokenUrl, clientId, resource?, authorizationUrl?, scope?, redirectUri?} use the owner's own sign-in (plugin/mcp-bridge/oauth/start, then oauth/code with the pasted code); their Authorization header and needsSecret are ignored." },
+      "serviceTokens": { "type": "array", "description": "Pinned client-credentials token services: [{type, tokenUrl, hosts, audiences}]. An mcp.json auth whose type names one may send its secretRef only to that https tokenUrl, for one of its audiences, and the bearer only to an https url on one of its hosts (or a subdomain). Empty (the default): such auth entries are refused. Other installed plugins can supply defaults (settingsFor)." },
+      "homeDir": { "type": "string", "description": "Apollo home holding import/mcp.json and secrets/mcp-bridge/<server>.oauth.json (OAuth sign-ins). Set by the core; default APOLLO_HOME, else ~/.apollo." },
+      "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 600000, "default": 60000, "description": "Default connect/request timeout per MCP server in milliseconds." }
+    },
+    "additionalProperties": false
+  }
+}

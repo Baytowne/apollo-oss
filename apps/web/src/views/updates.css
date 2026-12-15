@@ -1,0 +1,10 @@
+.update-pill { flex: none; align-self: center; margin: 0 8px; padding: 2px 10px; border: 1px solid var(--ok); border-radius: 999px; background: transparent; color: var(--ok); font-size: 12px; line-height: 18px; -webkit-app-region: no-drag; app-region: no-drag; }
+.update-pill:hover:not(:disabled) { background: color-mix(in srgb, var(--ok) 15%, transparent); }
+.update-pill { display: inline-flex; align-items: center; gap: 6px; }
+.update-pill:disabled { cursor: default; }
+.update-pill.downloading, .update-pill.installing { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+.update-pill.updated { background: color-mix(in srgb, var(--ok) 12%, transparent); animation: fade .2s ease-out; }
+.update-pill.failed { border-color: var(--bad); color: var(--bad-fg); }
+.update-pill.failed:hover:not(:disabled) { background: color-mix(in srgb, var(--bad) 15%, transparent); }
+.update-pill-spin { flex: none; width: 10px; height: 10px; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .update-pill-spin { animation: none; border-right-color: currentColor; opacity: .6; } .update-pill.updated { animation: none; } }

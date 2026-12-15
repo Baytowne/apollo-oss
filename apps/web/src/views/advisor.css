@@ -1,0 +1,11 @@
+/* Advisor notes in the transcript and the status line indicator. */
+.event-note.advisor { display: block; margin: 4px 0; padding: 8px 12px; border: 1px solid var(--line-2); border-left: 3px solid var(--fg-2); border-radius: var(--r); background: var(--well); color: var(--fg-2); }
+.event-note.advisor .note-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: var(--faint); font-size: var(--text-sm); }
+.event-note.advisor .note-origin { color: var(--fg-2); }
+.event-note.advisor.concern { border-left-color: var(--warn); }
+.event-note.advisor.concern .note-severity { color: var(--warn-fg); }
+.event-note.advisor.blocker { border-left-color: var(--bad); background: var(--bad-bg); }
+.event-note.advisor.blocker .note-severity { color: var(--bad-fg); }
+.status-line .seg-advisor { color: var(--fg-2); }
+.status-summary .seg-advisor { white-space: nowrap; color: var(--fg-2); display: inline-flex; align-items: center; gap: 5px; }
+.advisor-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent, var(--fg-2)); flex: none; }

@@ -1,0 +1,17 @@
+{
+  "id": "window-view",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "offByDefault": true,
+  "server": "dist/server.js",
+  "permissions": ["network", "fs", "connections"],
+  "contributes": {
+    "panels": [{ "id": "window-view", "title": "Windows", "kind": "custom" }]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "hosts": { "type": "array", "description": "Connection ids, tailnet/loopback helper URLs and private token-file paths." }
+    }
+  }
+}

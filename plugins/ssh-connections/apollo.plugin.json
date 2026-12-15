@@ -1,0 +1,23 @@
+{
+  "id": "ssh-connections",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "server": "dist/server.js",
+  "permissions": ["shell", "connections"],
+  "contributes": {
+    "runners": ["ssh"],
+    "panels": [{ "id": "connections", "title": "Connections", "kind": "connections" }]
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "host": { "type": "string", "description": "Hostname, IP address, or ~/.ssh/config alias." },
+      "user": { "type": "string", "description": "Remote user name." },
+      "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "SSH port (default 22)." },
+      "identityFile": { "type": "string", "description": "Absolute path to a private key on this machine." },
+      "shell": { "type": "string", "enum": ["sh", "powershell"], "default": "sh", "description": "Remote command shell: POSIX sh or Windows PowerShell." }
+    },
+    "required": ["host", "user"],
+    "additionalProperties": false
+  }
+}
